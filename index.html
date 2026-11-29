@@ -1075,33 +1075,29 @@
     triggerStep(step, time) {
       if (!this.ctx) return;
       if (step % 4 === 0) {
-        this.playKick(time);
+        if (!this.playSample('kick', time)) this.playKick(time);
         const delayMs = Math.max(0, (time - this.ctx.currentTime) * 1000);
         setTimeout(() => {
           if (state.screen === 'playing') onBeatTick();
         }, delayMs);
       }
-      // Modo club: la música depende del nivel actual
+      // Modo club: la música depende del nivel actual; fuera del club usa el patrón del nivel 1
       if (state.mapMode === 'rooms' && state.levelTheme) {
         this.playThemedStep(state.levelTheme.music, step, time);
         return;
       }
-      if (step % 4 === 2) this.playHat(time, 0.09);
-      else if (step % 2 === 1) this.playHat(time, 0.03);
-      if (step === 4 || step === 12) this.playClap(time);
-      const note = this.bassNotes[step % this.bassNotes.length];
-      this.playBass(time, note, step);
+      this.playThemedStep(LEVEL_THEMES[0].music, step, time);
     },
 
     playThemedStep(m, step, time) {
       const hv = m.hats[step % 16];
-      if (hv > 0) this.playHat(time, hv);
-      else if (m.ticks && step % 2 === 1) this.playHat(time, m.ticks);
-      if (m.clap.includes(step)) this.playClap(time);
+      const hatVol = hv > 0 ? hv : (m.ticks && step % 2 === 1 ? m.ticks : 0);
+      if (hatVol > 0 && !this.playSample('hat', time, null, Math.min(1, hatVol / 0.09))) this.playHat(time, hatVol);
+      if (m.clap.includes(step) && !this.playSample('clap', time)) this.playClap(time);
       const b = m.bass[step % m.bass.length];
-      if (b) this.playThemedBass(m, time, 440 * Math.pow(2, (b - 69) / 12), step);
+      if (b && !this.playSample('bass', time, b)) this.playThemedBass(m, time, 440 * Math.pow(2, (b - 69) / 12), step);
       const l = m.lead[step % m.lead.length];
-      if (l) this.playLead(m, time, 440 * Math.pow(2, (l - 69) / 12));
+      if (l && !this.playSample('lead', time, l)) this.playLead(m, time, 440 * Math.pow(2, (l - 69) / 12));
     },
 
     playThemedBass(m, time, freq, step) {
@@ -1287,6 +1283,71 @@
       osc.start(now);
       osc.stop(now + 0.25);
     }
+  };
+
+  // =========================================================================
+  // MÚSICA DESDE ARCHIVOS .WAV  (carpeta: assets/music/)
+  // Nombre de cada archivo: instrumento_nivel.wav  →  kick_1.wav, hat_2.wav, bass_4.wav ...
+  // =========================================================================
+  const MUSIC_FOLDER = 'assets/music/';
+  const MUSIC_INSTRUMENTS = ['kick', 'hat', 'clap', 'bass', 'lead'];
+
+  // Volumen de cada instrumento (0 a 1). Ajústalo a tu mezcla.
+  const MUSIC_VOLUME = { kick: 0.9, hat: 0.6, clap: 0.7, bass: 0.7, lead: 0.5 };
+
+  // Nota MIDI en la que está grabado tu .wav de bass/lead. null = se toca tal cual, sin cambiar el tono.
+  // Si pones un número (ej. bass: 33), el juego sube/baja el tono según la nota del patrón de cada nivel.
+  const MUSIC_ROOT_NOTE = { bass: null, lead: null };
+
+  audio.samples = {};            // undefined = cargando, null = no se pudo cargar, AudioBuffer = listo
+  audio.samplesLoading = false;
+
+  audio.loadSamples = function() {
+    if (!this.ctx || this.samplesLoading) return;
+    this.samplesLoading = true;
+    const jobs = [];
+    for (let lv = 1; lv <= LEVEL_THEMES.length; lv++) {
+      for (const inst of MUSIC_INSTRUMENTS) {
+        const name = inst + '_' + lv;
+        jobs.push(
+          fetch(MUSIC_FOLDER + name + '.wav')
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+            .then(data => new Promise((res, rej) => this.ctx.decodeAudioData(data, res, rej)))
+            .then(buf => { this.samples[name] = buf; })
+            .catch(() => {
+              this.samples[name] = null;
+              console.warn('[música] no se pudo cargar ' + MUSIC_FOLDER + name + '.wav (se usa el sonido sintetizado)');
+            })
+        );
+      }
+    }
+    return Promise.all(jobs);
+  };
+
+  // Devuelve true si el sonido quedó resuelto (se tocó el .wav o aún se está cargando)
+  // y false si el archivo no existe (entonces el llamador usa el sintetizador de respaldo).
+  audio.playSample = function(inst, time, note, vel) {
+    const lv = Math.max(1, LEVEL_THEMES.indexOf(state.levelTheme) + 1);   // fuera del club = nivel 1
+    const buf = this.samples[inst + '_' + lv];
+    if (buf === undefined) return true;
+    if (buf === null) return false;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const root = MUSIC_ROOT_NOTE[inst];
+    if (root != null && note) src.playbackRate.value = Math.pow(2, (note - root) / 12);
+    const g = this.ctx.createGain();
+    g.gain.value = (MUSIC_VOLUME[inst] || 1) * (vel == null ? 1 : vel);
+    src.connect(g);
+    g.connect(this.ctx.destination);
+    src.start(time);
+    return true;
+  };
+
+  // Los .wav se cargan en cuanto se crea el contexto de audio
+  const _audioInitBase = audio.init;
+  audio.init = function() {
+    _audioInitBase.call(this);
+    this.loadSamples();
   };
 
   let fallbackTimer = null;
