@@ -679,6 +679,16 @@
   #dpad, #dpadLeft, #btnStep, #btnTogglePad { display: none !important; }
   /* Modo pad de casilla destino: se ocultan las cruces y el botón STEP */
   body.pad-target #dpad, body.pad-target #dpadLeft, body.pad-target #btnStep { display: none !important; }
+
+  /* === PISO PRINCIPAL: botón de prueba (+100 vinilos) === */
+  #btnHubAddVinyls {
+    position: absolute; left: 14px; bottom: 84px; z-index: 26;
+    background: rgba(20, 15, 42, 0.94); border: 1.5px solid #fee440; color: #fee440;
+    border-radius: 12px; padding: 7px 10px; font-size: 11px; font-weight: 900;
+    letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 0 14px rgba(254, 228, 64, 0.4);
+    pointer-events: auto; touch-action: manipulation;
+  }
+  #btnHubAddVinyls:active { transform: scale(0.94); }
 </style>
 </head>
 <body>
@@ -787,6 +797,9 @@
     <canvas id="beatBarCanvas"></canvas>
   </div>
 
+  <!-- Piso principal: botón de prueba (+100 vinilos) -->
+  <button id="btnHubAddVinyls" class="hidden" type="button" tabindex="-1">💿 +100 VINILOS (PRUEBA)</button>
+
   <!-- Pantalla de Inicio -->
   <div id="startScreen" class="overlay">
     <div class="title-badge">Techno Dungeon Prototype</div>
@@ -803,6 +816,7 @@
 
     <button id="btnStartProcedural" class="btn-primary" type="button" style="display:none">▶ Pista Aleatoria</button>
     <button id="btnStartMainStage" class="btn-arena-custom" type="button" style="display:none">🎛 Main Stage (Mapa Custom)</button>
+    <button id="btnStartHub" class="btn-primary" type="button">🏠 Piso Principal</button>
     <button id="btnStartClub" class="btn-primary" type="button">▶ Club Procedural</button>
     <button id="btnOpenSettingsStart" class="btn-secondary" type="button">⚙ Configurar Parámetros</button>
   </div>
@@ -954,6 +968,16 @@
                lead: [60,63,67,72, 67,63,67,72, 58,62,65,70, 65,62,65,70], leadWave: 'sawtooth', leadVol: 0.05, leadDur: 0.1, leadCut: 3200,
                hats: [.05,.05,.1,.05, .05,.05,.1,.05, .05,.05,.1,.05, .05,.12,.12,.12], ticks: 0, clap: [4, 12] } }
   ];
+
+  // ---- Diseño base de piso y paredes por nivel (estático). Los colores solo se animan con combo > 4 ----
+  // floorA/floorB: tonos del piso (damero); wall: tono de las paredes; floor/wall: tipo de dibujo.
+  const LEVEL_LOOK = [
+    { floorA: [0, 190, 210],  floorB: [40, 110, 230], wall: [30, 80, 170],  floor: 'checker',  wallStyle: 'brick'   }, // Sótano Neón
+    { floorA: [150, 70, 230], floorB: [110, 50, 200], wall: [90, 40, 170],  floor: 'diamonds', wallStyle: 'panels'  }, // Club Ultravioleta
+    { floorA: [230, 120, 30], floorB: [200, 90, 20],  wall: [140, 70, 30],  floor: 'plates',   wallStyle: 'stripes' }, // Horno Industrial
+    { floorA: [230, 30, 70],  floorB: [150, 30, 160], wall: [110, 20, 60],  floor: 'grid',     wallStyle: 'circuit' }  // Matriz Final
+  ];
+  let lvFx = 0;   // 0 = diseño base estático, 1 = colores animados al ritmo (combo > 4)
 
   const state = {
     screen: 'start',
@@ -1503,7 +1527,7 @@
     function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
     function build(seed,N,R,K,free){
      const rd=mul(seed),c=N>>1,G=[...Array(N)].map(()=>[...Array(N)].map(()=>({t:'X',own:0,o:null})));
-     const li=R>2?rd()*3|0:R,CL=CEN[li];
+     const li=R>2?rd()*3|0:R,CL=li===1?rot(CEN[1]):CEN[li];   // 'DJ en el oeste' se gira 90° para que el DJ quede arriba
      for(let j=0;j<15;j++)for(let i=0;i<15;i++)G[c-7+j][c-7+i]={t:CL.g[j][i],own:-1,o:CL.o[i+','+j]||null};
      for(let j=0;j<15;j++)for(let i=0;i<15;i++){if(CL.g[j][i]=='+'){const v=!i?[-1,0]:i==14?[1,0]:!j?[0,-1]:j==14?[0,1]:null;
       if(v){const bo=CL.o[(i-v[0])+','+(j-v[1])];if(bo&&'WC#MKQ'.includes(bo[0]))G[c-7+j][c-7+i]={t:'X',own:-1,o:null}}}}
@@ -1511,7 +1535,7 @@
      const pickRoom=()=>{const wt=pool.map(t=>((t.w>=9&&t.h>=9)?3:1)/(1+2*(used[t.n]||0)));
       let roll=rd()*wt.reduce((s,v)=>s+v,0),i=0;while(i<pool.length-1&&roll>=wt[i]){roll-=wt[i];i++}return pool[i]};
      // ---- SALA PRINCIPAL: pantalla gigante del DJ + entrada al backstage (sala existente al azar) ----
-     const ori=li===1?'W':'N';                                   // pared donde está el DJ: N (arriba) u W (oeste)
+     const ori='N';                                              // la pantalla y el DJ siempre van en la pared de arriba
      const mp=(u,v)=>ori==='N'?[c+u,c-7-v]:[c-7-v,c+u];          // u: a lo largo de la pared, v: hacia afuera (0 = pared)
      const cin=(d,u)=>ori==='N'?[c+u,c-7+d]:[c-7+d,c+u];         // d: profundidad interior (1 = junto a la pantalla)
      const dnu=(x,y)=>ori==='N'?[y-(c-7),x-c]:[x-(c-7),y-c];
@@ -1569,17 +1593,8 @@
       fs:for(const dd of [13,12,11])for(const du of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){const e=at(dd,du);if(e.t==='.'&&!e.o){st=[dd,du];break fs}}
       if(!st)st=[13,0];
       Pst=cin(st[0],st[1]);
-      const sk=ID(st[0],st[1]),dist2=Array(169).fill(1e9),par=Array(169).fill(-1),dn=Array(169).fill(false);dist2[sk]=0;
-      for(;;){let b=-1;for(let k=0;k<169;k++)if(!dn[k]&&dist2[k]<1e9&&(b<0||dist2[k]<dist2[b]))b=k;if(b<0)break;dn[b]=true;
-       const d=(b/13|0)+1,u=b%13-6;
-       [[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,e])=>{const nd=d+a,nu=u+e;if(!inR(nd,nu)||solid(nd,nu))return;
-        const k=ID(nd,nu),cost=dist2[b]+1+(nd<=dz?4:0);if(cost<dist2[k]){dist2[k]=cost;par[k]=b}})}
-      const lane=new Set([sk]);
-      for(let x=c-7;x<=c+7;x++)for(let y=c-7;y<=c+7;y++){
-       if(!(x===c-7||x===c+7||y===c-7||y===c+7))continue;const e=G[y][x];if(e.t!=='+'||e.own!==-1)continue;
-       const ix=x+(x===c-7?1:x===c+7?-1:0),iy=y+(y===c-7?1:y===c+7?-1:0),[d,u]=dnu(ix,iy);
-       if(!inR(d,u)||solid(d,u))continue;const k=ID(d,u);if(dist2[k]>=1e9)continue;
-       for(let q=k;q!==-1;q=par[q])lane.add(q)}
+      const sk=ID(st[0],st[1]);
+      const lane=new Set([sk]);   // solo la casilla de aparición del jugador queda libre; ya no hay pasillo limpio hacia las puertas
       const elig=new Set(),open=new Set();let laneZ=0;
       for(let d=1;d<=13;d++)for(let u=-6;u<=6;u++){const e=at(d,u),k=ID(d,u);
        if(e.o&&e.o[0]==='C'&&(lane.has(k)||d>dz))e.o=null;
@@ -2746,7 +2761,7 @@ function generateArena() {
       }
       return false;
     }
-    return { skin, drawTile, drawDoor, drawCoin, drawFloorItem, drawPlayer, drawRaver, drawObstacle };
+    return { skin, drawTile, drawDoor, drawCoin, drawFloorItem, drawPlayer, drawRaver, drawObstacle, fit, frame, get, sheets };
   })();
 
   // Capa ambiental y arquitectónica de club nocturno (no modifica sprites ni mecánicas)
@@ -2966,6 +2981,151 @@ function generateArena() {
     ctx.restore();
   }
 
+  // Dibujo del diseño base de cada casilla (se pinta con composición normal, encima del tinte de color)
+  function lvDrawDesign(c, look, gx, gy, ts, isWall, even) {
+    const x = gx * ts, y = gy * ts;
+    c.lineWidth = 1;
+    if (isWall) {
+      if (look.wallStyle === 'brick') {
+        c.strokeStyle = 'rgba(0,0,0,0.38)';
+        c.beginPath();
+        c.moveTo(x, y + ts / 2); c.lineTo(x + ts, y + ts / 2);
+        c.moveTo(x + ts / 2, y); c.lineTo(x + ts / 2, y + ts / 2);
+        c.moveTo(x, y + ts / 2); c.lineTo(x, y + ts);
+        c.moveTo(x + ts, y + ts / 2); c.lineTo(x + ts, y + ts);
+        c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.07)';
+        c.fillRect(x + 2, y + 2, ts / 2 - 3, 2);
+      } else if (look.wallStyle === 'panels') {
+        c.strokeStyle = 'rgba(255,255,255,0.20)';
+        c.strokeRect(x + 4.5, y + 4.5, ts - 9, ts - 9);
+        c.fillStyle = 'rgba(255,255,255,0.28)';
+        for (const [px, py] of [[7, 7], [ts - 7, 7], [7, ts - 7], [ts - 7, ts - 7]]) {
+          c.beginPath(); c.arc(x + px, y + py, 1.6, 0, 6.2832); c.fill();
+        }
+      } else if (look.wallStyle === 'stripes') {
+        c.save();
+        c.beginPath(); c.rect(x, y, ts, ts); c.clip();
+        c.strokeStyle = 'rgba(0,0,0,0.30)';
+        c.lineWidth = Math.max(3, ts * 0.12);
+        c.beginPath();
+        for (let k = -ts; k < ts * 2; k += ts * 0.5) { c.moveTo(x + k, y + ts); c.lineTo(x + k + ts, y); }
+        c.stroke();
+        c.restore();
+      } else {
+        c.strokeStyle = 'rgba(0,255,255,0.28)';
+        c.beginPath();
+        c.moveTo(x, y + ts * 0.5); c.lineTo(x + ts * 0.4, y + ts * 0.5); c.lineTo(x + ts * 0.4, y + ts * 0.2); c.lineTo(x + ts, y + ts * 0.2);
+        c.moveTo(x + ts * 0.4, y + ts * 0.5); c.lineTo(x + ts * 0.4, y + ts * 0.8); c.lineTo(x + ts * 0.75, y + ts * 0.8);
+        c.stroke();
+        c.fillStyle = 'rgba(0,255,255,0.5)';
+        c.beginPath(); c.arc(x + ts * 0.4, y + ts * 0.5, 2, 0, 6.2832); c.fill();
+      }
+      return;
+    }
+    if (look.floor === 'checker') {
+      c.fillStyle = even ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.16)';
+      c.fillRect(x, y, ts, ts);
+      c.strokeStyle = 'rgba(255,255,255,0.08)';
+      c.strokeRect(x + 0.5, y + 0.5, ts - 1, ts - 1);
+    } else if (look.floor === 'diamonds') {
+      c.strokeStyle = even ? 'rgba(255,255,255,0.20)' : 'rgba(255,255,255,0.11)';
+      c.beginPath();
+      c.moveTo(x + ts / 2, y + 3); c.lineTo(x + ts - 3, y + ts / 2); c.lineTo(x + ts / 2, y + ts - 3); c.lineTo(x + 3, y + ts / 2); c.closePath();
+      c.stroke();
+      c.fillStyle = even ? 'rgba(0,0,0,0.10)' : 'rgba(0,0,0,0.20)';
+      c.fillRect(x, y, ts, ts);
+    } else if (look.floor === 'plates') {
+      c.fillStyle = even ? 'rgba(0,0,0,0.10)' : 'rgba(0,0,0,0.22)';
+      c.fillRect(x, y, ts, ts);
+      c.strokeStyle = 'rgba(255,220,160,0.18)';
+      c.strokeRect(x + 2.5, y + 2.5, ts - 5, ts - 5);
+      c.fillStyle = 'rgba(255,235,200,0.30)';
+      for (const [px, py] of [[6, 6], [ts - 6, 6], [6, ts - 6], [ts - 6, ts - 6]]) {
+        c.beginPath(); c.arc(x + px, y + py, 1.4, 0, 6.2832); c.fill();
+      }
+    } else {
+      c.fillStyle = even ? 'rgba(0,0,0,0.14)' : 'rgba(0,0,0,0.26)';
+      c.fillRect(x, y, ts, ts);
+      c.strokeStyle = 'rgba(0,255,255,0.20)';
+      c.strokeRect(x + 0.5, y + 0.5, ts - 1, ts - 1);
+      c.fillStyle = 'rgba(0,255,255,0.45)';
+      c.fillRect(x - 1, y - 1, 3, 3);
+    }
+  }
+
+  function lvStar4(c, cx, cy, r) {
+    c.beginPath();
+    c.moveTo(cx, cy - r); c.lineTo(cx + r * 0.25, cy - r * 0.25); c.lineTo(cx + r, cy); c.lineTo(cx + r * 0.25, cy + r * 0.25);
+    c.lineTo(cx, cy + r); c.lineTo(cx - r * 0.25, cy + r * 0.25); c.lineTo(cx - r, cy); c.lineTo(cx - r * 0.25, cy - r * 0.25);
+    c.closePath(); c.fill();
+  }
+
+  // Pisos peligrosos bien visibles: 'sticky' = PISO MOJADO (charco + cono) y 'slippery' = PISO RESBALOSO (hielo brillante)
+  function lvDrawHazard(c, type, gx, gy, ts, now, bp) {
+    const x = gx * ts, y = gy * ts, cx = x + ts / 2, cy = y + ts / 2;
+    const ph = now * 0.002 + gx * 1.7 + gy * 2.3;
+    c.save();
+    c.beginPath(); c.rect(x, y, ts, ts); c.clip();
+    if (type === 'sticky') {
+      const wtr = SPR.get('tile_water');
+      if (wtr) { c.globalAlpha = 0.55; c.drawImage(wtr, x, y, ts, ts); c.globalAlpha = 1; }
+      c.fillStyle = 'rgba(88, 28, 135, 0.45)';
+      c.fillRect(x, y, ts, ts);
+      const g = c.createRadialGradient(cx - ts * 0.1, cy - ts * 0.1, ts * 0.05, cx, cy, ts * 0.46);
+      g.addColorStop(0, 'rgba(233, 213, 255, 0.70)');
+      g.addColorStop(1, 'rgba(126, 34, 206, 0.18)');
+      c.fillStyle = g;
+      c.beginPath(); c.ellipse(cx, cy + ts * 0.04, ts * 0.40, ts * 0.30, 0.25, 0, 6.2832); c.fill();
+      const r = (ph % 3) / 3;
+      c.strokeStyle = 'rgba(243, 232, 255,' + (0.65 * (1 - r)) + ')';
+      c.lineWidth = 1.5;
+      c.beginPath(); c.ellipse(cx - ts * 0.08, cy, ts * (0.06 + 0.24 * r), ts * (0.04 + 0.16 * r), 0, 0, 6.2832); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.6)';
+      c.lineWidth = 2;
+      c.beginPath(); c.arc(cx - ts * 0.12, cy - ts * 0.02, ts * 0.17, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
+      c.setLineDash([4, 3]);
+      c.strokeStyle = 'rgba(250, 204, 21,' + (0.5 + bp * 0.4) + ')';
+      c.lineWidth = 2;
+      c.strokeRect(x + 2, y + 2, ts - 4, ts - 4);
+      c.setLineDash([]);
+      c.restore();
+      // Cono de "piso mojado" (sprite del manifest; si no está, un triángulo de precaución)
+      if (!SPR.fit(c, 'cone', x + ts * 0.74, y + ts * 0.66, ts * 0.52, { glow: '#facc15', blur: 6 })) {
+        c.fillStyle = '#facc15';
+        c.beginPath(); c.moveTo(x + ts * 0.74, y + ts * 0.40); c.lineTo(x + ts * 0.92, y + ts * 0.88); c.lineTo(x + ts * 0.56, y + ts * 0.88); c.closePath(); c.fill();
+        c.fillStyle = '#1a1033';
+        c.font = '900 ' + Math.floor(ts * 0.3) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('!', x + ts * 0.74, y + ts * 0.7);
+      }
+      return;
+    }
+    // resbaloso (hielo)
+    c.fillStyle = 'rgba(186, 230, 253, 0.30)';
+    c.fillRect(x, y, ts, ts);
+    const sh = ((now * 0.0006 + gx * 0.13 + gy * 0.07) % 1) * ts * 2.6 - ts * 0.9;
+    c.fillStyle = 'rgba(255, 255, 255, 0.36)';
+    c.beginPath();
+    c.moveTo(x + sh, y); c.lineTo(x + sh + ts * 0.24, y); c.lineTo(x + sh + ts * 0.24 - ts * 0.5, y + ts); c.lineTo(x + sh - ts * 0.5, y + ts);
+    c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(224, 242, 254, 0.60)';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    for (let k = 0; k < 3; k++) {
+      const a = k * Math.PI / 3, rr = ts * 0.17;
+      c.moveTo(cx - Math.cos(a) * rr, cy - Math.sin(a) * rr); c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+    }
+    c.stroke();
+    c.fillStyle = 'rgba(255,255,255,' + (0.45 + 0.45 * Math.sin(ph)) + ')';
+    lvStar4(c, x + ts * 0.28, y + ts * 0.30, ts * 0.11);
+    c.fillStyle = 'rgba(255,255,255,' + (0.45 + 0.45 * Math.sin(ph + 2.1)) + ')';
+    lvStar4(c, x + ts * 0.72, y + ts * 0.64, ts * 0.09);
+    c.strokeStyle = 'rgba(125, 211, 252,' + (0.65 + bp * 0.3) + ')';
+    c.lineWidth = 2;
+    c.strokeRect(x + 2, y + 2, ts - 4, ts - 4);
+    c.restore();
+  }
+
   function render(now) {
     const w = canvas.width / window.devicePixelRatio;
     const h = canvas.height / window.devicePixelRatio;
@@ -2994,15 +3154,28 @@ function generateArena() {
     ctx.save();
     const lvTheme = (state.mapMode === 'rooms' && state.levelTheme) ? state.levelTheme : null;
     // Colores vivos del nivel: cada beat la paleta avanza un color (transición rápida en el golpe del bombo)
-    let lvA = null, lvB = null, lvC = null;
+    let lvA = null, lvB = null, lvC = null, lvWall = null, lvLook = null, lvLi = 0;
     if (lvTheme) {
       const pal = lvTheme.pal, n = pal.length;
       const ci = state.beatIndex % n, pi = (state.beatIndex + n - 1) % n;
       const k = Math.min(1, phase * 5);
       const mixC = (a, b) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-      lvA = mixC(pal[pi], pal[ci]);
-      lvB = mixC(pal[(pi + 1) % n], pal[(ci + 1) % n]);
-      lvC = mixC(pal[(pi + 2) % n], pal[(ci + 2) % n]);
+      const animA = mixC(pal[pi], pal[ci]);
+      const animB = mixC(pal[(pi + 1) % n], pal[(ci + 1) % n]);
+      const animC = mixC(pal[(pi + 2) % n], pal[(ci + 2) % n]);
+      // Diseño base estático del nivel; los colores solo cambian al ritmo con combo > 4 (transición suave)
+      lvLi = Math.min(LEVEL_LOOK.length - 1, Math.max(0, LEVEL_THEMES.indexOf(lvTheme)));
+      lvLook = LEVEL_LOOK[lvLi];
+      const fxTarget = state.combo > 4 ? 1 : 0;
+      lvFx += (fxTarget - lvFx) * 0.12;
+      if (Math.abs(fxTarget - lvFx) < 0.01) lvFx = fxTarget;
+      const bl = (a, b) => [a[0] + (b[0] - a[0]) * lvFx, a[1] + (b[1] - a[1]) * lvFx, a[2] + (b[2] - a[2]) * lvFx];
+      lvA = bl(lvLook.floorA, animA);
+      lvB = bl(lvLook.floorB, animB);
+      lvC = bl(lvLook.wall, animC);
+      lvWall = lvC;
+    } else {
+      lvFx = 0;
     }
     const rgbaOf = (c, a) => 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + a + ')';
     ctx.fillStyle = state.dropTimer > 0 ? '#0c061c' : (lvTheme ? rgbaOf([lvA[0] * 0.09, lvA[1] * 0.09, lvA[2] * 0.09], 1) : '#06050e');
@@ -3029,12 +3202,13 @@ function generateArena() {
     ctx.fill();
 
     const ts = config.tileSize;
-    const camX = w / 2 - (state.player.vx + 0.5) * ts;
-    const camY = h / 2 - (state.player.vy + 0.5) * ts;
+    const _cam = camOrigin(w, h, ts);
+    const camX = _cam.x;
+    const camY = _cam.y;
     ctx.translate(camX, camY);
 
-    // El suelo solo empieza a iluminarse con el efecto de beat cuando el combo es >= 4
-    const floorBeatActive = state.combo >= 4;
+    // El suelo solo empieza a iluminarse con el efecto de beat cuando el combo es > 4
+    const floorBeatActive = state.combo > 4;
     const floorBeatPulse = floorBeatActive ? beatPulse : 0;
 
     const size = config.gridSize;
@@ -3089,9 +3263,11 @@ function generateArena() {
       ctx.globalCompositeOperation = 'color';
       for (let gy = gy0; gy <= gy1; gy++) {
         for (let gx = gx0; gx <= gx1; gx++) {
-          const isWall = state.tiles[gy]?.[gx] === 'wall';
+          const tt = state.tiles[gy]?.[gx];
+          if (tt === 'sticky' || tt === 'slippery') continue;   // los pisos peligrosos conservan su propio aspecto
+          const isWall = tt === 'wall';
           const even = (gx + gy + (floorBeatActive ? state.beatIndex : 0)) % 2 === 0;
-          ctx.fillStyle = rgbaOf(isWall ? lvC : (even ? lvA : lvB), isWall ? 0.5 : 0.5 + floorBeatPulse * 0.2);
+          ctx.fillStyle = rgbaOf(isWall ? lvWall : (even ? lvA : lvB), isWall ? 0.55 : 0.55 + floorBeatPulse * 0.2);
           ctx.fillRect(gx * ts, gy * ts, ts, ts);
         }
       }
@@ -3109,7 +3285,20 @@ function generateArena() {
       ctx.restore();
     }
 
-    // Capa arquitectónica y luminosa de club nocturno en todos los modos (iluminación de beat solo con combo >= 4)
+    // Diseño base del nivel (damero / rombos / placas / cuadrícula; ladrillo / paneles / franjas / circuito)
+    {
+      const dx0 = Math.max(0, Math.floor(-camX / ts) - 1), dx1 = Math.min(size - 1, Math.ceil((w - camX) / ts) + 1);
+      const dy0 = Math.max(0, Math.floor(-camY / ts) - 1), dy1 = Math.min(size - 1, Math.ceil((h - camY) / ts) + 1);
+      for (let gy = dy0; gy <= dy1; gy++) {
+        for (let gx = dx0; gx <= dx1; gx++) {
+          const tt = state.tiles[gy]?.[gx] || 'normal';
+          if (tt === 'sticky' || tt === 'slippery') { lvDrawHazard(ctx, tt, gx, gy, ts, now, beatPulse); continue; }
+          if (lvLook) lvDrawDesign(ctx, lvLook, gx, gy, ts, tt === 'wall', (gx + gy) % 2 === 0);
+        }
+      }
+    }
+
+    // Capa arquitectónica y luminosa de club nocturno en todos los modos (iluminación de beat solo con combo > 4)
     if (floorBeatActive) {
       renderClubAtmosphereFloor(ctx, now, floorBeatPulse, ts, size, camX, camY, w, h, lvTheme, lvA, lvB, lvC);
     }
@@ -4273,8 +4462,9 @@ function generateArena() {
     const w = canvas.width / window.devicePixelRatio;
     const h = canvas.height / window.devicePixelRatio;
     const ts = config.tileSize;
-    const camX = w / 2 - (state.player.vx + 0.5) * ts;
-    const camY = h / 2 - (state.player.vy + 0.5) * ts;
+    const _cam = camOrigin(w, h, ts);
+    const camX = _cam.x;
+    const camY = _cam.y;
 
     ctx.save();
     ctx.translate(camX, camY);
@@ -4448,7 +4638,7 @@ function generateArena() {
     levelBannerTimer = setTimeout(() => levelBannerEl.classList.remove('show'), 2600);
   }
 
-  const LEVEL_SOLID_TYPES = ['pillar', 'subwoofer', 'group_mate', 'crowd', 'dj', 'bar'];
+  const LEVEL_SOLID_TYPES = ['pillar', 'subwoofer', 'group_mate', 'dj', 'bar'];   // la multitud ('crowd') se aparta siempre, así que no cuenta como bloqueo
   const LEVEL_MOBILE_TYPES = ['bouncer', 'dasher', 'dancer', 'dj_bot'];
 
   function levelReachable(sx, sy) {
@@ -5060,7 +5250,8 @@ function generateArena() {
     if (state.screen === 'playing' && state.combo > STEP_AURA_MIN_COMBO && (state.isAnchored || dancing)) {
       const dpr = window.devicePixelRatio;
       const w = canvas.width / dpr, h = canvas.height / dpr, ts = config.tileSize;
-      const cx = w / 2 + state.player.nudgeX * ts, cy = h / 2 + state.player.nudgeY * ts;
+      const _ps = playerScreen(w, h, ts);
+      const cx = _ps.x, cy = _ps.y;
       const r = ts * (1.35 + 0.12 * Math.sin(now / 110));
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -5114,12 +5305,18 @@ function generateArena() {
     const c = pool[Math.floor(Math.random() * pool.length)];
     const dirs = levelShuffle([{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }]);
     const dir = dirs.find(d => !isCellBlocked(c.x + d.x, c.y + d.y)) || dirs[0];
-    turboBoss = { type: 'dancer', turbo: true, hp: TURBO_HP, x: c.x, y: c.y, vx: c.x, vy: c.y,
-                  dir: { x: dir.x, y: dir.y }, charge: 0, isMirroring: false };
+    // Nivel 1: Dancer Turbo. Niveles 2, 3 y 4: bosses propios (ver BOSS_DEFS)
+    const bossDef = BOSS_DEFS[levelState.idx];
+    if (bossDef) {
+      turboBoss = bossCreate(bossDef, c, dir);
+    } else {
+      turboBoss = { type: 'dancer', turbo: true, hp: TURBO_HP, x: c.x, y: c.y, vx: c.x, vy: c.y,
+                    dir: { x: dir.x, y: dir.y }, charge: 0, isMirroring: false };
+    }
     state.obstacles.push(turboBoss);
     setTimeout(() => {
       if (state.screen === 'playing' && turboBoss && state.obstacles.includes(turboBoss))
-        showFeedback('👑 JEFE DE PISO: DANCER TURBO', '#ffd60a');
+        showFeedback('👑 JEFE DE PISO: ' + (turboBoss.name || 'DANCER TURBO'), bossDef ? '#ff3c5a' : '#ffd60a');
     }, 1300);
   }
 
@@ -5158,7 +5355,7 @@ function generateArena() {
     state.shockwaves.push({ x: boss.x, y: boss.y, radius: 0.2, alpha: 0.95 });
     state.shake = 14;
     audio.playSfx('door_open');
-    showFeedback('👑 ¡DANCER TURBO DERROTADO!', '#ffd60a');
+    showFeedback('👑 ¡' + (boss.name || 'DANCER TURBO') + ' DERROTADO!', '#ffd60a');
     setTimeout(() => {
       if (state.screen === 'playing') showFeedback('🪜 ¡ESCALERA ABIERTA! ENTRA', '#00f5d4');
     }, 650);
@@ -5266,8 +5463,9 @@ function generateArena() {
   function padCellAt(e) {
     const r = canvas.getBoundingClientRect();
     const ts = config.tileSize;
-    const camX = r.width / 2 - (state.player.vx + 0.5) * ts;
-    const camY = r.height / 2 - (state.player.vy + 0.5) * ts;
+    const _cam = camOrigin(r.width, r.height, ts);
+    const camX = _cam.x;
+    const camY = _cam.y;
     return {
       x: Math.floor((e.clientX - r.left - camX) / ts),
       y: Math.floor((e.clientY - r.top - camY) / ts)
@@ -5311,7 +5509,8 @@ function generateArena() {
     const dpr = window.devicePixelRatio;
     const w = canvas.width / dpr, h = canvas.height / dpr, ts = config.tileSize, size = config.gridSize;
     const P = state.player;
-    const camX = w / 2 - (P.vx + 0.5) * ts, camY = h / 2 - (P.vy + 0.5) * ts;
+    const _cam = camOrigin(w, h, ts);
+    const camX = _cam.x, camY = _cam.y;
     const beatDur = (60 / config.bpm) * 1000;
     const phase = ((((now - state.lastBeatTime) % beatDur) + beatDur) % beatDur) / beatDur;
     const pulse = Math.pow(1 - phase, 2.2);
@@ -5422,7 +5621,7 @@ function generateArena() {
       ctx.restore();
     }
 
-    // Pantalla: recorte con la entrada al backstage (1 casilla) abierta
+    // Pantalla: recorte con la entrada al backstage (1 casilla) abierta, sin marco ni rótulo
     ctx.save();
     ctx.beginPath();
     ctx.rect(X0, Y0, Wp, Hp);
@@ -5501,7 +5700,7 @@ function generateArena() {
     for (let y = 0; y < Hh; y += step) ctx.fillRect(0, y, L, step * 0.38);
     ctx.restore();
 
-    // Marco LED (sin cerrar la entrada) + marco y rótulo de la entrada al backstage
+    // Marco LED (sin cerrar la entrada: la pantalla queda abierta, sin cuadro ni rótulo)
     ctx.save();
     ctx.beginPath();
     ctx.rect(X0 - ts, Y0 - ts, Wp + 2 * ts, Hp + 2 * ts);
@@ -5512,20 +5711,6 @@ function generateArena() {
     ctx.shadowColor = rgba(cols[0], 1);
     ctx.shadowBlur = 14 + bp * 10;
     ctx.strokeRect(X0, Y0, Wp, Hp);
-    ctx.restore();
-
-    ctx.save();
-    ctx.strokeStyle = rgba(cols[1], 0.85);
-    ctx.lineWidth = 2;
-    ctx.shadowColor = rgba(cols[1], 1);
-    ctx.shadowBlur = 10;
-    ctx.strokeRect(st.nx * ts + 2, st.ny * ts + 2, ts - 4, ts - 4);
-    ctx.shadowBlur = 0;
-    ctx.font = '900 ' + Math.max(7, Math.floor(ts * 0.13)) + 'px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.fillText('BACKSTAGE', (st.nx + 0.5) * ts, (st.ny + 0.5) * ts);
     ctx.restore();
 
     ctx.restore();
@@ -5606,8 +5791,9 @@ function generateArena() {
     const phase = (((now - state.lastBeatTime) % beatDuration) + beatDuration) / beatDuration;
     const beatPulse = Math.pow(1 - phase, 2.2);
 
-    const px = w / 2 + state.player.nudgeX * ts;
-    const py = h / 2 + state.player.nudgeY * ts;
+    const _ps = playerScreen(w, h, ts);
+    const px = _ps.x;
+    const py = _ps.y;
     const floatY = Math.sin(now * 0.007) * 2.2 - beatPulse * 3.5;
     const headY = py - ts * 0.72 + floatY;
 
@@ -5644,6 +5830,927 @@ function generateArena() {
     ctx.fillText(label, 0, 0);
     ctx.restore();
   };
+
+
+  // =========================================================================
+  // PISO PRINCIPAL (MENÚ PRINCIPAL ROGUELIKE)
+  // Piso jugable con 3 tiendas (Shades, Consumibles, Drop) que se pagan con vinilos,
+  // 4 puertas a zonas (solo la Zona 1 = Club Procedural está abierta) y un botón de prueba
+  // (+100 vinilos). Es un bloque nuevo: no modifica mecánicas, sprites ni funciones
+  // existentes; solo las envuelve para sumar el piso, el banco de vinilos y los desbloqueos.
+  //  - Los vinilos recogidos en una partida pasan al banco al terminar la partida.
+  //  - Cada ítem comprado queda desbloqueado para siempre y empieza a aparecer en el club.
+  //  - Cada compra renueva la vitrina.
+  // Todo se puede ajustar en las constantes de abajo.
+  // =========================================================================
+  const HUB_SIZE = 15;                       // HUB compacto (antes 19). Todo cabe en una pantalla.
+  const HUB_BPM = 100;
+  const HUB_SAVE_KEY = 'rotc_hub_v1';
+  const HUB_STARTER_UNLOCKS = [];            // ids desbloqueados desde el inicio (ej. ['shades_1'])
+  const HUB_FREE_CONSUMABLES = ['cigarettes']; // consumibles que siempre aparecen (no se venden)
+  const HUB_SPAWN = { x: 7, y: 11 };
+  const HUB_ITEM_ROW = 5;                    // fila de las vitrinas (frente al NPC)
+  const HUB_SIGN_ROW = HUB_ITEM_ROW - 2;     // fila del cartel de cada tienda
+  const HUB_COUNTER_ROW = HUB_ITEM_ROW - 1;  // fila del mostrador / NPC
+  // Márgenes (px) que reservan los HUD de arriba y abajo al encuadrar el HUB. Ajústalos a tu gusto.
+  const HUB_VIEW_PAD = { top: 56, bottom: 8 };
+
+  const HUB_CONSUMABLE_PRICES = { water: 15, herb: 25, candy: 30, energy_shot: 30, vape: 35, tequila: 35 };
+  const HUB_CONSUMABLE_SHORT = { water: 'Agua', herb: 'Hierba', candy: 'Caramelo', energy_shot: 'Energía', vape: 'Vape', tequila: 'Tequila' };
+
+  const HUB_SHOPS = [
+    {
+      id: 'shades', name: 'SHADES', emoji: '🕶️', cx: 3, accent: [56, 189, 248], random: false,
+      npc: 'npc_agent', npcFallback: '🕴️',
+      items: [
+        { id: 'shades_1', name: 'Shades', short: 'Shades', price: 20, shield: 2, hue: 0, color: '#38bdf8' },
+        { id: 'shades_2', name: 'Shades Dorados', short: 'Dorados', price: 45, shield: 3, hue: 150, color: '#facc15' },
+        { id: 'shades_3', name: 'Shades Neón', short: 'Neón', price: 80, shield: 4, hue: 260, color: '#e879f9' }
+      ]
+    },
+    {
+      id: 'consumable', name: 'CONSUMIBLES', emoji: '🧪', cx: 7, accent: [74, 222, 128], random: true,
+      npc: 'npc_nurse', npcFallback: '🧑‍⚕️',
+      items: Object.keys(HUB_CONSUMABLE_PRICES).map(k => ({
+        id: k, name: CONSUMABLE_CATALOG[k].name, short: HUB_CONSUMABLE_SHORT[k],
+        price: HUB_CONSUMABLE_PRICES[k], emoji: CONSUMABLE_CATALOG[k].emoji, color: CONSUMABLE_CATALOG[k].color
+      }))
+    },
+    {
+      id: 'drop', name: 'DROP', emoji: '🎛️', cx: 11, accent: [254, 228, 64], random: false,
+      npc: 'npc_robot_blue', npcFallback: '🤖',
+      items: [
+        { id: 'drop_1', name: 'Drop', short: 'Drop', price: 25, turns: 4, hue: 0, color: '#fee440' },
+        { id: 'drop_2', name: 'Drop Extendido', short: 'Extendido', price: 50, turns: 6, hue: 40, color: '#fb923c' },
+        { id: 'drop_3', name: 'Mega Drop', short: 'Mega', price: 90, turns: 8, hue: 300, color: '#f472b6' }
+      ]
+    }
+  ];
+
+  const HUB_DOORS = [
+    { n: 1, x: 1, y: 0, open: true, label: 'CLUB' },
+    { n: 2, x: 5, y: 0, open: false },
+    { n: 3, x: 9, y: 0, open: false },
+    { n: 4, x: 13, y: 0, open: false }
+  ];
+
+  const hub = {
+    wallet: 0,
+    unlocked: {},
+    slots: { shades: [null, null, null], consumable: [null, null, null], drop: [null, null, null] },
+    entering: false,
+    credited: false
+  };
+
+  function hubSave() {
+    try {
+      localStorage.setItem(HUB_SAVE_KEY, JSON.stringify({ wallet: hub.wallet, unlocked: hub.unlocked }));
+    } catch (e) {}
+  }
+  function hubLoad() {
+    let loaded = false;
+    try {
+      const raw = localStorage.getItem(HUB_SAVE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        hub.wallet = Math.max(0, parseInt(d.wallet, 10) || 0);
+        hub.unlocked = (d.unlocked && typeof d.unlocked === 'object') ? d.unlocked : {};
+        loaded = true;
+      }
+    } catch (e) {}
+    if (!loaded) HUB_STARTER_UNLOCKS.forEach(id => { hub.unlocked[id] = true; });
+  }
+
+  function hubShop(id) { return HUB_SHOPS.find(s => s.id === id); }
+  function hubAnyUnlocked(shopId) { return hubShop(shopId).items.some(it => hub.unlocked[it.id]); }
+  function hubUnlockedItems(shopId) { return hubShop(shopId).items.filter(it => hub.unlocked[it.id]); }
+
+  // Rellena las vitrinas vacías (o ya desbloqueadas) con ítems todavía bloqueados
+  function hubRefill(shopId) {
+    const shop = hubShop(shopId);
+    const slots = hub.slots[shopId];
+    for (let i = 0; i < slots.length; i++) {
+      if (slots[i] && !hub.unlocked[slots[i]]) continue;
+      slots[i] = null;
+      const cand = shop.items.filter(it => !hub.unlocked[it.id] && !slots.includes(it.id));
+      if (cand.length) slots[i] = (shop.random ? cand[Math.floor(Math.random() * cand.length)] : cand[0]).id;
+    }
+  }
+  function hubRefillAll() { HUB_SHOPS.forEach(s => hubRefill(s.id)); }
+
+  hubLoad();
+  hubRefillAll();
+
+  // ---- Cámara y encuadre (el HUB se ve completo; el resto de modos sigue a ----
+  // ---- el jugador como siempre). Todos los render usan estas dos funciones. ----
+  function hubCamOrigin(w, h, ts) {
+    const side = HUB_SIZE * ts;
+    const availH = h - HUB_VIEW_PAD.top - HUB_VIEW_PAD.bottom;
+    return { x: (w - side) / 2, y: HUB_VIEW_PAD.top + (availH - side) / 2 };
+  }
+  function camOrigin(w, h, ts) {
+    if (state.mapMode === 'hub') return hubCamOrigin(w, h, ts);
+    const P = state.player;
+    return { x: w / 2 - (P.vx + 0.5) * ts, y: h / 2 - (P.vy + 0.5) * ts };
+  }
+  // Posición en pantalla del jugador (incluye su "nudge" visual)
+  function playerScreen(w, h, ts) {
+    const o = camOrigin(w, h, ts), P = state.player;
+    return { x: o.x + (P.vx + 0.5) * ts + P.nudgeX * ts, y: o.y + (P.vy + 0.5) * ts + P.nudgeY * ts };
+  }
+
+  // Tamaño de casilla del HUB: el mayor que deja el piso completo dentro de la pantalla.
+  // Al salir del HUB se restaura el tamaño que tenía el usuario en Configuración.
+  function hubFitTile() {
+    if (state.mapMode !== 'hub') return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const key = Math.round(rect.width) + 'x' + Math.round(rect.height);
+    if (hub.fitKey === key && hub.prevTile != null) return;
+    hub.fitKey = key;
+    const availH = rect.height - HUB_VIEW_PAD.top - HUB_VIEW_PAD.bottom;
+    const ts = Math.max(14, Math.min(72, Math.floor(Math.min(rect.width / HUB_SIZE, availH / HUB_SIZE))));
+    if (hub.prevTile == null) hub.prevTile = config.tileSize;
+    config.tileSize = ts;
+  }
+  function hubRestoreTile() {
+    if (hub.prevTile != null) { config.tileSize = hub.prevTile; hub.prevTile = null; }
+    hub.fitKey = null;
+  }
+
+  // ---- Mapa del piso ----
+  function hubMapString() {
+    const S = HUB_SIZE, rows = [];
+    for (let y = 0; y < S; y++) {
+      let r = '';
+      for (let x = 0; x < S; x++) {
+        let wall = (x === 0 || x === S - 1 || y === 0 || y === S - 1);
+        if (y === 0 && HUB_DOORS.some(d => d.open && d.x === x)) wall = false;
+        if (y === HUB_SIGN_ROW || y === HUB_COUNTER_ROW) for (const sh of HUB_SHOPS) if (x >= sh.cx - 1 && x <= sh.cx + 1) wall = true;
+        r += wall ? 'X' : '.';
+      }
+      rows.push(r);
+    }
+    return 'RAVE_MAP_V1|' + S + '|' + rows.join('/') + '|P@' + HUB_SPAWN.x + ',' + HUB_SPAWN.y;
+  }
+
+  function hubBuildArena() {
+    loadMapFromString(hubMapString());
+    state.collectibles = [];
+    state.obstacles = [];
+    state.lostRavers = [];
+    state.groupTargets = [];
+    state.door = null;
+    necroState.floorItems = [];
+    turboBoss = null;
+    state.isAnchored = false;
+    state.stickyCharge = 0;
+    hubRefillAll();
+    updateAnchorUI();
+    updateDoorUI();
+  }
+
+  const _hubPrevGenerateArena = generateArena;
+  generateArena = function() {
+    if (state.mapMode !== 'hub') { _hubPrevGenerateArena(); return; }
+    hubBuildArena();
+  };
+
+  // ---- Inicio de partida / banco de vinilos ----
+  const _hubPrevStartGame = startGameWithMode;
+  startGameWithMode = function(mode) {
+    hub.entering = false;
+    if (mode === 'hub') config.bpm = HUB_BPM;
+    else { hub.credited = false; hubRestoreTile(); }
+    _hubPrevStartGame(mode);
+    if (mode === 'hub') {
+      hubFitTile();
+      setTimeout(() => {
+        if (state.mapMode === 'hub' && state.screen === 'playing') showFeedback('🏠 PISO PRINCIPAL', '#00f5d4');
+      }, 450);
+    }
+  };
+
+  const hubAddBtn = document.getElementById('btnHubAddVinyls');
+
+  function hubCreditRun() {
+    hub.credited = true;
+    const n = state.score;
+    if (n > 0) {
+      hub.wallet += n;
+      hubSave();
+    }
+    if (levelState.victory) {
+      document.getElementById('vicScore').textContent = n + ' (💿 guardados en el banco)';
+    } else {
+      document.getElementById('gameOverReason').textContent += ' · 💿 +' + n + ' al banco';
+    }
+  }
+
+  const _hubPrevShowScreen = showScreen;
+  showScreen = function(name) {
+    _hubPrevShowScreen(name);
+    const inHub = state.mapMode === 'hub';
+    hubAddBtn.classList.toggle('hidden', !(name === 'playing' && inHub));
+    if (name === 'gameover' && !inHub && !hub.credited) hubCreditRun();
+  };
+
+  // En el piso principal el contador de vinilos del HUD muestra el banco
+  const _hubPrevUpdateHud = updateHud;
+  updateHud = function() {
+    _hubPrevUpdateHud();
+    if (state.mapMode === 'hub') document.getElementById('scoreVal').textContent = hub.wallet;
+  };
+
+  // ---- Botón de prueba: +100 vinilos ----
+  hubAddBtn.addEventListener('mousedown', e => e.preventDefault());
+  hubAddBtn.addEventListener('click', () => {
+    hub.wallet += 100;
+    hubSave();
+    updateHud();
+    audio.playSfx('pickup');
+    showFeedback('💿 +100 VINILOS (PRUEBA)', '#fee440');
+  });
+
+  // ---- Entradas del menú ----
+  document.getElementById('btnStartHub').addEventListener('click', () => startGameWithMode('hub'));
+  ['btnBackToMenuOver', 'btnVictoryMenu'].forEach(id => {
+    document.getElementById(id).addEventListener('click', e => {
+      e.stopImmediatePropagation();
+      startGameWithMode('hub');
+    }, true);
+  });
+
+  // ---- Movimiento dentro del piso: puertas y compras ----
+  function hubSlotAt(x, y) {
+    if (y !== HUB_ITEM_ROW) return null;
+    for (const sh of HUB_SHOPS) {
+      if (x >= sh.cx - 1 && x <= sh.cx + 1) return { shop: sh, i: x - (sh.cx - 1) };
+    }
+    return null;
+  }
+
+  function hubEnterZone(n) {
+    if (hub.entering) return;
+    hub.entering = true;
+    audio.playSfx('door_open');
+    state.shake = 8;
+    showFeedback('🚪 ZONA ' + n + ': ENTRANDO AL CLUB…', '#00f5d4');
+    setTimeout(() => {
+      hub.entering = false;
+      if (state.mapMode === 'hub' && state.screen === 'playing') startGameWithMode('rooms');
+    }, 380);
+  }
+
+  function hubTryBuy(shop, i) {
+    const id = hub.slots[shop.id][i];
+    if (!id) { showFeedback('AGOTADO POR AHORA', '#9ca3af'); return; }
+    const it = shop.items.find(x => x.id === id);
+    if (!it) return;
+    if (hub.wallet < it.price) {
+      audio.playSfx('miss');
+      showFeedback(it.name.toUpperCase() + ' · 💿 ' + it.price + ' (FALTAN ' + (it.price - hub.wallet) + ')', '#ff2a85');
+      return;
+    }
+    hub.wallet -= it.price;
+    hub.unlocked[id] = true;
+    hubRefill(shop.id);
+    hubSave();
+    updateHud();
+    audio.playSfx('pickup');
+    state.shake = 6;
+    state.shockwaves.push({ x: shop.cx - 1 + i, y: HUB_ITEM_ROW, radius: 0.2, alpha: 0.95 });
+    showFeedback('🔓 ' + it.name.toUpperCase() + ' DESBLOQUEADO', it.color || '#fee440');
+  }
+
+  const _hubPrevTryMove = tryMovePlayer;
+  tryMovePlayer = function(dx, dy) {
+    if (state.mapMode !== 'hub' || state.screen !== 'playing') { _hubPrevTryMove(dx, dy); return; }
+    const px = state.player.x, py = state.player.y, steps0 = state.steps;
+    const lockedDoor = HUB_DOORS.find(d => !d.open && d.x === px + dx && d.y === py + dy);
+    _hubPrevTryMove(dx, dy);
+    if (state.mapMode !== 'hub') return;
+    if (lockedDoor && state.steps > steps0) {
+      showFeedback('🔒 ZONA ' + lockedDoor.n + ' BLOQUEADA', '#f59e0b');
+      return;
+    }
+    const nx = state.player.x, ny = state.player.y;
+    if (nx === px && ny === py) return;
+    const door = HUB_DOORS.find(d => d.open && d.x === nx && d.y === ny);
+    if (door) { hubEnterZone(door.n); return; }
+    const slot = hubSlotAt(nx, ny);
+    if (slot) hubTryBuy(slot.shop, slot.i);
+  };
+
+  // ---- Efecto de los desbloqueos en el club ----
+  // Los consumibles aleatorios salen solo de los desbloqueados (+ los gratuitos, ej. cigarro)
+  randomConsumableKey = function() {
+    const pool = CONSUMABLE_KEYS.filter(k => HUB_FREE_CONSUMABLES.includes(k) || hub.unlocked[k]);
+    return pool[Math.floor(Math.random() * pool.length)];
+  };
+
+  // Shades y Drop solo aparecen en el suelo si hay alguna variante desbloqueada
+  const _hubPrevSpawnFloor = spawnFloorItemsForArena;
+  spawnFloorItemsForArena = function() {
+    _hubPrevSpawnFloor();
+    necroState.floorItems = necroState.floorItems.filter(fi => {
+      if (fi.type === 'shades') return hubAnyUnlocked('shades');
+      if (fi.type === 'drop_item') return hubAnyUnlocked('drop');
+      return true;
+    });
+  };
+
+  // Al recoger Shades / Drop se obtiene una variante desbloqueada al azar
+  const _hubPrevPickup = checkFloorItemsPickup;
+  checkFloorItemsPickup = function() {
+    const fi = necroState.floorItems.find(f => f.x === state.player.x && f.y === state.player.y);
+    _hubPrevPickup();
+    if (!fi || state.mapMode === 'hub') return;
+    if (fi.type === 'shades' && necroState.slots.shades) {
+      const pool = hubUnlockedItems('shades');
+      if (!pool.length) return;
+      const v = pool[Math.floor(Math.random() * pool.length)];
+      necroState.slots.shades = { name: v.name, shield: v.shield, max: v.shield };
+      showFeedback('🕶️ ' + v.name.toUpperCase() + ' EQUIPADAS (+' + v.shield + ' ESCUDO)', '#38bdf8');
+      renderNecroHud();
+    } else if (fi.type === 'drop_item' && necroState.slots.special) {
+      const pool = hubUnlockedItems('drop');
+      if (!pool.length) return;
+      const v = pool[Math.floor(Math.random() * pool.length)];
+      necroState.slots.special = { name: v.name, type: 'drop_item', turns: v.turns };
+      showFeedback('🎛️ ' + v.name.toUpperCase() + ' LISTO (' + v.turns + ' TURNOS)', '#fee440');
+      renderNecroHud();
+    }
+  };
+
+  // El Drop usa la duración de su variante (teclado, botón móvil y slot)
+  const _hubPrevActivateSpecial = activateSpecialItem;
+  activateSpecialItem = function() {
+    const sp = necroState.slots.special;
+    const r = _hubPrevActivateSpecial();
+    if (r && sp && sp.type === 'drop_item' && sp.turns) {
+      necroState.npcFreezeTurns = sp.turns;
+      showFeedback('🎛️ ¡' + sp.name.toUpperCase() + '! NPCs CONGELADOS ' + sp.turns + ' TURNOS', '#fee440');
+      renderNecroHud();
+    }
+    return r;
+  };
+  btnUseSpecialMobile.removeEventListener('click', _hubPrevActivateSpecial);
+  slotSpecialEl.removeEventListener('click', _hubPrevActivateSpecial);
+  btnUseSpecialMobile.addEventListener('click', activateSpecialItem);
+  slotSpecialEl.addEventListener('click', activateSpecialItem);
+
+  // Texto de escudo con el máximo de la variante (Shades de 3 o 4 escudos)
+  const _hubPrevRenderNecroHud = renderNecroHud;
+  renderNecroHud = function() {
+    _hubPrevRenderNecroHud();
+    const sh = necroState.slots.shades;
+    if (sh && sh.max && sh.shield > 0 && slotShadesSub) slotShadesSub.textContent = 'Escudo ' + sh.shield + '/' + sh.max;
+  };
+  const _hubPrevShowFeedback = showFeedback;
+  showFeedback = function(text, color) {
+    const sh = necroState.slots.shades;
+    if (sh && sh.max && sh.max !== 2 && typeof text === 'string' && text.includes('ESCUDO ABSORBIÓ')) {
+      text = text.replace('/2)', '/' + sh.max + ')');
+    }
+    _hubPrevShowFeedback(text, color);
+  };
+
+  // ---- Dibujo del piso (tiendas, NPCs, vitrinas, precios y puertas) ----
+  const hubImgs = {};
+  const hubSpritesOn = new URLSearchParams(location.search).get('sprites') !== '0';
+  function hubImg(key) {
+    const M = window.SPRITE_MANIFEST;
+    if (!hubSpritesOn || !M || !M.images || !M.images[key]) return null;
+    if (!hubImgs[key]) { const im = new Image(); im.src = M.images[key][0]; hubImgs[key] = im; }
+    const im = hubImgs[key];
+    return (im.complete && im.naturalWidth > 0) ? im : null;
+  }
+
+  function hubText(c, txt, x, y, size, fill, maxW) {
+    c.font = '900 ' + size + "px 'Segoe UI', system-ui, sans-serif";
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineJoin = 'round';
+    c.lineWidth = Math.max(3, size * 0.28);
+    c.strokeStyle = 'rgba(5,4,10,0.92)';
+    c.fillStyle = fill;
+    if (maxW) { c.strokeText(txt, x, y, maxW); c.fillText(txt, x, y, maxW); }
+    else { c.strokeText(txt, x, y); c.fillText(txt, x, y); }
+  }
+
+  function hubDrawItem(c, shop, it, fx, fy, ts, now, i) {
+    const bob = Math.sin(now * 0.005 + i * 1.7) * 3;
+    const cy = fy + bob;
+    c.save();
+    let drawn = false;
+    if (shop.id === 'shades' || shop.id === 'drop') {
+      if (it.hue && ('filter' in c)) c.filter = 'hue-rotate(' + it.hue + 'deg) saturate(1.3)';
+      drawn = SPR.drawFloorItem(c, { type: shop.id === 'shades' ? 'shades' : 'drop_item' }, fx, cy, ts);
+      if ('filter' in c) c.filter = 'none';
+    }
+    if (!drawn) {
+      c.beginPath();
+      c.arc(fx, cy, ts * 0.34, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(20, 16, 42, 0.78)';
+      c.strokeStyle = it.color || '#fff';
+      c.lineWidth = 2;
+      c.fill();
+      c.stroke();
+      c.font = Math.max(14, Math.floor(ts * 0.44)) + 'px sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = '#fff';
+      c.fillText(it.emoji || shop.emoji, fx, cy);
+    }
+    c.restore();
+  }
+
+  const _hubPrevRender = render;
+  render = function(now) {
+    if (state.mapMode === 'hub') hubFitTile();   // encuadra el HUB completo (se recalcula si cambia la ventana)
+    _hubPrevRender(now);
+    if (state.mapMode !== 'hub' || (state.screen !== 'playing' && state.screen !== 'paused')) return;
+
+    const dpr = window.devicePixelRatio;
+    const w = canvas.width / dpr, h = canvas.height / dpr, ts = config.tileSize;
+    const P = state.player;
+    const cam = camOrigin(w, h, ts);
+    const bd = (60 / config.bpm) * 1000;
+    const phase = (((now - state.lastBeatTime) % bd) + bd) % bd / bd;
+    const pulse = Math.pow(1 - phase, 2.2);
+    const rgba = (a, al) => 'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + al + ')';
+
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.translate(cam.x, cam.y);
+
+    // Tiendas
+    for (const sh of HUB_SHOPS) {
+      const cx = sh.cx;
+      // Cartel y mostrador (3 casillas de ancho cada uno)
+      ctx.fillStyle = rgba(sh.accent, 0.30 + pulse * 0.10);
+      ctx.fillRect((cx - 1) * ts + 2, HUB_SIGN_ROW * ts + 2, 3 * ts - 4, ts - 4);
+      ctx.fillRect((cx - 1) * ts + 2, HUB_COUNTER_ROW * ts + 2, 3 * ts - 4, ts - 4);
+      ctx.strokeStyle = rgba(sh.accent, 0.9);
+      ctx.lineWidth = 2;
+      ctx.strokeRect((cx - 1) * ts + 3, HUB_SIGN_ROW * ts + 3, 3 * ts - 6, ts - 6);
+      ctx.strokeRect((cx - 1) * ts + 3, HUB_COUNTER_ROW * ts + 3, 3 * ts - 6, ts - 6);
+      const have = hubUnlockedItems(sh.id).length;
+      hubText(ctx, sh.emoji + ' ' + sh.name + ' ' + have + '/' + sh.items.length, (cx + 0.5) * ts, (HUB_SIGN_ROW + 0.5) * ts, Math.max(9, ts * 0.22), '#ffffff', 3 * ts - 10);
+
+      // NPC vendedor
+      const nx = (cx + 0.5) * ts, ny = (HUB_COUNTER_ROW + 0.5) * ts;
+      const im = hubImg(sh.npc);
+      if (im) {
+        const sc = Math.min(ts * 0.92 / im.naturalWidth, ts * 0.92 / im.naturalHeight);
+        const iw = im.naturalWidth * sc, ih = im.naturalHeight * sc;
+        ctx.fillStyle = 'rgba(0,0,0,0.38)';
+        ctx.beginPath(); ctx.ellipse(nx, ny + ts * 0.4, ts * 0.27, ts * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(im, nx - iw / 2, ny - ih / 2 - pulse * 2, iw, ih);
+      } else {
+        ctx.font = Math.floor(ts * 0.6) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff';
+        ctx.fillText(sh.npcFallback, nx, ny - pulse * 2);
+      }
+
+      // Vitrinas: 3 ítems frente al NPC y precios abajo
+      for (let i = 0; i < 3; i++) {
+        const gx = cx - 1 + i;
+        const fx = (gx + 0.5) * ts, fy = (HUB_ITEM_ROW + 0.5) * ts;
+        const id = hub.slots[sh.id][i];
+        const it = id ? sh.items.find(x => x.id === id) : null;
+
+        ctx.fillStyle = rgba(sh.accent, 0.16 + pulse * 0.08);
+        ctx.fillRect(gx * ts + 3, HUB_ITEM_ROW * ts + 3, ts - 6, ts - 6);
+        ctx.strokeStyle = rgba(sh.accent, 0.5);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(gx * ts + 3, HUB_ITEM_ROW * ts + 3, ts - 6, ts - 6);
+
+        const py = (HUB_ITEM_ROW + 1) * ts;
+        if (!it) {
+          hubText(ctx, 'AGOTADO', fx, py + ts * 0.5, Math.max(8, ts * 0.17), '#9ca3af', ts - 2);
+          continue;
+        }
+        const standing = (P.x === gx && P.y === HUB_ITEM_ROW);
+        if (!standing) hubDrawItem(ctx, sh, it, fx, fy, ts, now, i);
+        const can = hub.wallet >= it.price;
+        hubText(ctx, it.short, fx, py + ts * 0.28, Math.max(8, ts * 0.17), '#e5e7eb', ts - 2);
+        hubText(ctx, '💿 ' + it.price, fx, py + ts * 0.68, Math.max(10, ts * 0.25), can ? '#fee440' : '#ff6b8b', ts - 2);
+      }
+    }
+
+    // Puertas a zonas (fila 0): solo la Zona 1 (Club) está abierta
+    for (const d of HUB_DOORS) {
+      const dx = d.x * ts, dy = d.y * ts;
+      if (!SPR.drawDoor(ctx, dx, dy, ts, { unlocked: d.open })) {
+        ctx.fillStyle = d.open ? 'rgba(0, 245, 212, 0.22)' : 'rgba(245, 158, 11, 0.85)';
+        ctx.fillRect(dx + 3, dy + 3, ts - 6, ts - 6);
+      }
+      if (d.open) {
+        ctx.strokeStyle = 'rgba(0, 245, 212,' + (0.5 + pulse * 0.4) + ')';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(dx + 2, dy + 2, ts - 4, ts - 4);
+      } else {
+        ctx.fillStyle = 'rgba(5, 4, 10, 0.55)';
+        ctx.fillRect(dx, dy, ts, ts);
+        ctx.font = Math.floor(ts * 0.42) + 'px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff';
+        ctx.fillText('🔒', dx + ts / 2, dy + ts / 2);
+      }
+      hubText(ctx, 'ZONA ' + d.n, dx + ts / 2, dy + ts * 1.32, Math.max(9, ts * 0.2), d.open ? '#00f5d4' : '#9ca3af', ts * 2.4);
+      if (d.label) hubText(ctx, d.label, dx + ts / 2, dy + ts * 1.68, Math.max(8, ts * 0.17), '#00f5d4', ts * 2.4);
+    }
+
+    ctx.restore();
+  };
+  // =========================================================================
+  // BOSSES DE LOS NIVELES 2, 3 y 4 (el nivel 1 conserva a Dancer Turbo)
+  // Cada uno tiene skin propio (hoja de enemigos + filtro de color) y un patrón de ataque único.
+  // Todos avisan el ataque 2 beats antes (casillas marcadas) y se derrotan con el aura del modo STEP.
+  //   Nivel 2  MC GLITCH    (robot)   cruz de bajos que se marca y estalla; se teletransporta al ser golpeado
+  //   Nivel 3  NINJA SOMBRA (ninja)   carga en línea (se vuelve de 3 carriles al enfurecerse)
+  //   Nivel 4  REY DEL DROP (boss)    anillos / donut / diagonales según su fase; invoca bouncers
+  // =========================================================================
+  const BOSS_DEFS = {
+    1: { id: 'glitch', name: 'MC GLITCH',    hp: 3, anim: 'robot', K: 1.7, filter: 'hue-rotate(110deg) saturate(1.9) brightness(1.1)', rgb: [0, 255, 170],  glow: '#00ffaa' },
+    2: { id: 'shadow', name: 'NINJA SOMBRA', hp: 4, anim: 'ninja', K: 1.6, filter: 'hue-rotate(255deg) saturate(2.2) brightness(0.8)', rgb: [192, 80, 255], glow: '#c050ff' },
+    3: { id: 'rey',    name: 'REY DEL DROP', hp: 5, anim: 'boss',  K: 2.2, filter: 'saturate(1.5) brightness(1.05)',                   rgb: [255, 60, 90],  glow: '#ff3c5a' }
+  };
+  STEP_AURA_TYPES.push('boss');   // el aura STEP también golpea a estos jefes
+
+  const BOSS_ORTHO = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const BOSS_DIAG = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+  function bossCreate(def, c, dir) {
+    return { type: 'boss', bossId: def.id, name: def.name, anim: def.anim, K: def.K, filter: def.filter, rgb: def.rgb, glow: def.glow,
+             hp: def.hp, maxHp: def.hp, lastHp: def.hp, phase: 1, x: c.x, y: c.y, vx: c.x, vy: c.y,
+             dir: { x: dir.x, y: dir.y }, charge: 0, isMirroring: false, pending: null, spawnBeat: state.beatIndex };
+  }
+
+  function bossOpen(x, y) {
+    const size = config.gridSize;
+    return x >= 0 && y >= 0 && x < size && y < size && state.tiles[y]?.[x] !== 'wall';
+  }
+  function bossRing(b, r) {
+    const out = [];
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      if (bossOpen(b.x + dx, b.y + dy)) out.push({ x: b.x + dx, y: b.y + dy });
+    }
+    return out;
+  }
+  function bossLines(b, dirs, len) {
+    const out = [];
+    for (const [dx, dy] of dirs) {
+      for (let i = 1; i <= len; i++) {
+        const x = b.x + dx * i, y = b.y + dy * i;
+        if (!bossOpen(x, y)) break;
+        out.push({ x, y });
+      }
+    }
+    return out;
+  }
+  function bossTele(b, cells, fireIn, kind, extra) {
+    b.pending = Object.assign({ cells, kind, fireAt: state.beatIndex + fireIn, startBeat: state.beatIndex,
+                                set: new Set(cells.map(c => c.x + ',' + c.y)) }, extra || {});
+  }
+  function bossHurt(b, msg) {
+    if (isNpcBlinking(b)) return;
+    setNpcBlinkState(b, 2);
+    damagePlayer(msg, false);
+  }
+
+  function bossStepToward(b) {
+    const P = state.player, dx = P.x - b.x, dy = P.y - b.y;
+    const opts = Math.abs(dx) >= Math.abs(dy) ? [[Math.sign(dx), 0], [0, Math.sign(dy)]] : [[0, Math.sign(dy)], [Math.sign(dx), 0]];
+    for (const [ax, ay] of opts) {
+      if (!ax && !ay) continue;
+      const nx = b.x + ax, ny = b.y + ay;
+      if (nx === P.x && ny === P.y) { b.dir = { x: ax, y: ay }; bossHurt(b, b.name + ' chocó contigo.'); return true; }
+      if (!isCellBlocked(nx, ny, b)) { b.x = nx; b.y = ny; b.dir = { x: ax, y: ay }; return true; }
+    }
+    return false;
+  }
+  function bossStepRandom(b) {
+    const P = state.player;
+    const dirs = levelShuffle(BOSS_ORTHO.map(d => ({ x: d[0], y: d[1] })));
+    for (const d of dirs) {
+      const nx = b.x + d.x, ny = b.y + d.y;
+      if (nx === P.x && ny === P.y) continue;
+      if (!isCellBlocked(nx, ny, b)) { b.x = nx; b.y = ny; b.dir = d; return true; }
+    }
+    return false;
+  }
+
+  // MC GLITCH: al ser golpeado salta a otra casilla (cancela su ataque en curso)
+  function bossGlitchJump(b) {
+    const P = state.player, size = config.gridSize, cells = [];
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const d = Math.abs(x - b.x) + Math.abs(y - b.y), dp = Math.abs(x - P.x) + Math.abs(y - P.y);
+      if (d < 3 || d > 8 || dp < 3) continue;
+      if (state.tiles[y][x] !== 'normal' || isCellBlocked(x, y, b)) continue;
+      if (state.door && state.door.x === x && state.door.y === y) continue;
+      cells.push({ x, y });
+    }
+    if (!cells.length) return;
+    state.shockwaves.push({ x: b.x, y: b.y, radius: 0.2, alpha: 0.8 });
+    const c = cells[Math.floor(Math.random() * cells.length)];
+    b.x = c.x; b.y = c.y;
+    b.pending = null;
+    state.shockwaves.push({ x: b.x, y: b.y, radius: 0.2, alpha: 0.8 });
+    showFeedback('⚡ ¡GLITCH! SE TELETRANSPORTA', '#00ffaa');
+  }
+
+  // REY DEL DROP: invoca bouncers cerca de él
+  function bossSummon(b, n) {
+    const spots = turboFreeCellsNear(b.x, b.y);
+    for (let i = 0; i < n && spots.length; i++) {
+      const m = spots.shift();
+      const dirs = levelShuffle([{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }]);
+      const dir = dirs.find(d => !isCellBlocked(m.x + d.x, m.y + d.y)) || dirs[0];
+      state.obstacles.push({ type: 'bouncer', x: m.x, y: m.y, vx: m.x, vy: m.y, dir: { x: dir.x, y: dir.y }, charge: 0, isMirroring: false });
+    }
+  }
+
+  // Ejecuta el ataque marcado
+  function bossFire(b) {
+    const p = b.pending; b.pending = null;
+    if (!p) return;
+    const P = state.player;
+    state.shockwaves.push({ x: b.x, y: b.y, radius: 0.2, alpha: 0.95 });
+    state.shake = Math.max(state.shake || 0, 9);
+    const hit = p.set.has(P.x + ',' + P.y);
+    if (p.kind === 'dash') {
+      b.charge = 0;
+      for (const c of (p.lane || [])) {
+        if (c.x === P.x && c.y === P.y) break;
+        if (isCellBlocked(c.x, c.y, b)) break;
+        b.x = c.x; b.y = c.y;
+      }
+      if (hit) bossHurt(b, 'El Ninja Sombra te atravesó.');
+      return;
+    }
+    if (hit) bossHurt(b, b.name + ' te alcanzó.');
+  }
+
+  const BOSS_AI = {
+    glitch(b, t) {
+      if (b.pending) return;
+      const m = t % 4;
+      if (m === 0) bossStepToward(b);
+      else if (m === 1) {
+        const dirs = BOSS_ORTHO.slice();
+        if (b.hp <= 1) dirs.push(...BOSS_DIAG);            // enfurecido: cruz en X + en +
+        bossTele(b, bossLines(b, dirs, 6), 2, 'cross');
+      }
+    },
+    shadow(b, t) {
+      if (b.pending) return;
+      const rage = b.hp <= 2, per = rage ? 3 : 4, m = t % per;
+      if (m === 0) {
+        const P = state.player, dx = P.x - b.x, dy = P.y - b.y;
+        const d = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+        b.dir = d;
+        const lane = [];
+        for (let i = 1; i <= 6; i++) {
+          const x = b.x + d.x * i, y = b.y + d.y * i;
+          if (!bossOpen(x, y) || isCellBlocked(x, y, b)) break;
+          lane.push({ x, y });
+        }
+        if (!lane.length) { bossStepRandom(b); return; }
+        const cells = lane.slice();
+        if (rage) for (const c of lane) for (const s of [-1, 1]) {
+          const x = c.x - d.y * s, y = c.y + d.x * s;
+          if (bossOpen(x, y)) cells.push({ x, y });
+        }
+        b.charge = 1;
+        bossTele(b, cells, 2, 'dash', { lane });
+      } else if (m === per - 1) {
+        bossStepRandom(b);                                  // se reposiciona para el próximo ataque
+      }
+    },
+    rey(b, t) {
+      const phase = b.hp <= 1.5 ? 3 : (b.hp <= 3 ? 2 : 1);
+      if (phase !== b.phase) {
+        b.phase = phase;
+        if (phase === 3 && !b.summoned) { b.summoned = true; bossSummon(b, 2); }
+        showFeedback('👑 REY DEL DROP: FASE ' + phase, '#ff3c5a');
+      }
+      if (b.pending) return;
+      const per = phase === 3 ? 3 : 4, m = t % per, n = Math.floor(t / per);
+      if (m === 0) {
+        let cells;
+        if (phase === 1) cells = bossRing(b, 2);
+        else if (phase === 2) cells = (n % 2) ? bossLines(b, BOSS_DIAG, 7) : bossRing(b, 1).concat(bossRing(b, 3));
+        else cells = (n % 2) ? bossLines(b, BOSS_DIAG.concat(BOSS_ORTHO), 7) : bossRing(b, 1).concat(bossRing(b, 3), bossRing(b, 5));
+        bossTele(b, cells, 2, 'drop');
+      } else if (phase >= 2 && m === per - 1) {
+        bossStepToward(b);
+      } else if (phase === 1 && t % 8 === 7) {
+        bossStepToward(b);
+      }
+    }
+  };
+
+  function bossBeat() {
+    const b = turboBoss;
+    if (!b || !b.bossId || state.screen !== 'playing' || state.mapMode !== 'rooms' || !state.obstacles.includes(b)) return;
+    if (b.pending && state.beatIndex >= b.pending.fireAt) bossFire(b);
+    if (b.hp < b.lastHp) {                                   // recibió un golpe de aura
+      b.lastHp = b.hp;
+      if (b.bossId === 'glitch') bossGlitchJump(b);
+    }
+    const ai = BOSS_AI[b.bossId];
+    if (ai) ai(b, state.beatIndex - b.spawnBeat);
+  }
+
+  const _bossPrevBeat = onBeatTick;
+  onBeatTick = function() {
+    _bossPrevBeat();
+    try { bossBeat(); } catch (e) { console.error('boss', e); }
+  };
+
+  // Dibujo del boss (skin propio) con barra de vida y nombre
+  function bossDraw(c, o, ox, oy, ts, pulse, now) {
+    const sh = SPR.sheets && SPR.sheets.enemies;
+    if (!sh || !(sh.img.complete && sh.img.naturalWidth > 0)) return false;
+    const S = ts / 54, base = oy + ts * 0.42, hb = (60 / config.bpm) * 500, f = Math.floor(now / hb);
+    const rgb = o.rgb, hasFilter = ('filter' in c);
+    c.fillStyle = 'rgba(0,0,0,0.4)';
+    c.beginPath(); c.ellipse(ox, base - ts * 0.02, ts * 0.27 * o.K, ts * 0.09 * o.K, 0, 0, Math.PI * 2); c.fill();
+    const ar = ts * (0.55 + 0.25 * o.K + pulse * 0.12);
+    const ag = c.createRadialGradient(ox, base - ts * 0.5, ts * 0.2, ox, base - ts * 0.5, ar * 1.4);
+    ag.addColorStop(0, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (o.charge ? 0.55 : 0.34) + ')');
+    ag.addColorStop(1, 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',0)');
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = ag;
+    c.beginPath(); c.arc(ox, base - ts * 0.5, ar * 1.4, 0, Math.PI * 2); c.fill();
+    c.restore();
+    c.save();
+    let glow = null;
+    if (hasFilter && o.filter) c.filter = o.filter; else glow = o.glow;
+    const flip = o.bossId === 'shadow' ? (o.dir.x < 0) : (Math.floor(now / (hb * 2)) % 2 === 0);
+    SPR.frame(c, 'enemies', o.anim, f, ox, base, S * 0.95 * o.K,
+      { flip, glow, blur: 22, squash: 1 + pulse * 0.05, alpha: o.bossId === 'shadow' && o.charge ? 0.85 : 1 });
+    c.restore();
+    // barra de vida (cada pip = ½ ❤) y nombre
+    const total = Math.round(o.maxHp * 2), cur = Math.max(0, Math.ceil(o.hp * 2));
+    const barY = base - sh.ch * S * 0.95 * o.K - 10, pw = 10, gap = 2, x0 = ox - (total * (pw + gap) - gap) / 2;
+    for (let i = 0; i < total; i++) {
+      c.fillStyle = i < cur ? 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')' : 'rgba(255,255,255,0.18)';
+      c.fillRect(x0 + i * (pw + gap), barY, pw, 5);
+    }
+    c.font = '900 ' + Math.max(8, Math.floor(ts * 0.17)) + 'px sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.lineWidth = 3; c.strokeStyle = 'rgba(5,4,10,0.9)'; c.fillStyle = '#fff';
+    c.strokeText(o.name, ox, barY - 2); c.fillText(o.name, ox, barY - 2);
+    return true;
+  }
+  const _bossPrevDrawObstacle = SPR.drawObstacle;
+  SPR.drawObstacle = function(c, obs, ox, oy, ts, pulse, now) {
+    if (obs.type === 'boss') return bossDraw(c, obs, ox, oy, ts, pulse, now);
+    return _bossPrevDrawObstacle(c, obs, ox, oy, ts, pulse, now);
+  };
+
+  // Casillas marcadas (aviso del ataque): parpadean y se intensifican el beat antes de estallar
+  const _bossPrevRender = render;
+  render = function(now) {
+    _bossPrevRender(now);
+    const b = turboBoss;
+    if (!b || !b.bossId || !b.pending || state.mapMode !== 'rooms') return;
+    if (state.screen !== 'playing' && state.screen !== 'paused') return;
+    const dpr = window.devicePixelRatio;
+    const w = canvas.width / dpr, h = canvas.height / dpr, ts = config.tileSize;
+    const cam = camOrigin(w, h, ts);
+    const bd = (60 / config.bpm) * 1000;
+    const phase = (((now - state.lastBeatTime) % bd) + bd) % bd / bd;
+    const soon = state.beatIndex + 1 >= b.pending.fireAt;      // estalla en el próximo beat
+    const a = soon ? 0.34 + Math.pow(1 - phase, 2) * 0.3 : 0.16 + Math.sin(now * 0.012) * 0.04;
+    const rgb = b.rgb, col = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.translate(cam.x, cam.y);
+    for (const c of b.pending.cells) {
+      ctx.fillStyle = 'rgba(' + col + ',' + a + ')';
+      ctx.fillRect(c.x * ts + 2, c.y * ts + 2, ts - 4, ts - 4);
+      ctx.strokeStyle = 'rgba(' + col + ',' + (soon ? 0.95 : 0.55) + ')';
+      ctx.lineWidth = soon ? 2.5 : 1.5;
+      ctx.strokeRect(c.x * ts + 3, c.y * ts + 3, ts - 6, ts - 6);
+      if (soon) {
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = '900 ' + Math.floor(ts * 0.4) + 'px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('!', (c.x + 0.5) * ts, (c.y + 0.5) * ts);
+      }
+    }
+    ctx.restore();
+  };
+
+  // =========================================================================
+  // GUÍA DE RITMO: gráfico "sigue el ritmo, desliza o toca para bailar"
+  // Aparece al iniciar la partida en el club y de nuevo tras 10 s sin que el jugador se mueva.
+  // Se cierra cuando el jugador hace swipe (o cualquier movimiento). Tocar para bailar solo reinicia el reloj.
+  // =========================================================================
+  const RG_IDLE_MS = 10000;
+  let rgVisible = false, rgLastActive = performance.now(), rgEl = null, rgRing = null, rgCore = null;
+
+  function rgBuild() {
+    if (rgEl) return;
+    const st = document.createElement('style');
+    st.textContent =
+      '#rhythmGuide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:40;opacity:0;transition:opacity .25s}' +
+      '#rhythmGuide.show{opacity:1}' +
+      '#rhythmGuide .rg-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 22px 14px;border-radius:22px;background:rgba(8,5,20,.72);border:2px solid rgba(0,245,212,.55);box-shadow:0 0 28px rgba(0,245,212,.28),inset 0 0 18px rgba(255,42,133,.12);backdrop-filter:blur(3px);max-width:86%;text-align:center}' +
+      '#rhythmGuide .rg-stage{position:relative;width:150px;height:130px}' +
+      '#rhythmGuide .rg-ring{position:absolute;left:50%;top:50%;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;border:3px solid #00f5d4;box-shadow:0 0 16px #00f5d4}' +
+      '#rhythmGuide .rg-core{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#ff2a85 0,#ff2a8566 60%,transparent 70%)}' +
+      '#rhythmGuide .rg-arr{position:absolute;font:900 20px sans-serif;color:#fee440;text-shadow:0 0 8px #fee440}' +
+      '#rhythmGuide .rg-u{left:50%;top:0;margin-left:-8px}#rhythmGuide .rg-d{left:50%;bottom:0;margin-left:-8px}' +
+      '#rhythmGuide .rg-l{left:0;top:50%;margin-top:-12px}#rhythmGuide .rg-r{right:0;top:50%;margin-top:-12px}' +
+      '#rhythmGuide .rg-hand{position:absolute;left:50%;top:50%;margin:-6px 0 0 -14px;font-size:34px;filter:drop-shadow(0 0 6px rgba(0,0,0,.8));animation:rgSwipe 4.2s ease-in-out infinite}' +
+      '@keyframes rgSwipe{0%,100%{transform:translate(0,0)}12%{transform:translate(48px,0)}24%{transform:translate(0,0)}36%{transform:translate(-48px,0)}48%{transform:translate(0,0)}60%{transform:translate(0,-42px)}72%{transform:translate(0,0)}84%{transform:translate(0,42px)}}' +
+      '#rhythmGuide .rg-title{font:900 20px "Segoe UI",system-ui,sans-serif;letter-spacing:1px;color:#00f5d4;text-shadow:0 0 10px rgba(0,245,212,.7)}' +
+      '#rhythmGuide .rg-sub{font:700 13px "Segoe UI",system-ui,sans-serif;color:#e5e7eb;line-height:1.35}' +
+      '#rhythmGuide .rg-sub b{color:#fee440}';
+    document.head.appendChild(st);
+    const parent = canvas.parentElement;
+    if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+    rgEl = document.createElement('div');
+    rgEl.id = 'rhythmGuide';
+    rgEl.setAttribute('aria-hidden', 'true');
+    rgEl.innerHTML =
+      '<div class="rg-card">' +
+        '<div class="rg-stage">' +
+          '<div class="rg-ring"></div><div class="rg-core"></div>' +
+          '<div class="rg-arr rg-u">▲</div><div class="rg-arr rg-d">▼</div><div class="rg-arr rg-l">◀</div><div class="rg-arr rg-r">▶</div>' +
+          '<div class="rg-hand">👆</div>' +
+        '</div>' +
+        '<div class="rg-title">¡SIGUE EL RITMO!</div>' +
+        '<div class="rg-sub">Haz <b>swipe</b> en cualquier dirección<br>o <b>toca</b> la pantalla para bailar</div>' +
+      '</div>';
+    parent.appendChild(rgEl);
+    rgRing = rgEl.querySelector('.rg-ring');
+    rgCore = rgEl.querySelector('.rg-core');
+  }
+  function rgShow() {
+    if (rgVisible || state.screen !== 'playing' || state.mapMode !== 'rooms') return;
+    rgBuild();
+    rgVisible = true;
+    requestAnimationFrame(() => { if (rgVisible && rgEl) rgEl.classList.add('show'); });
+  }
+  function rgHide() {
+    if (!rgVisible) return;
+    rgVisible = false;
+    if (rgEl) rgEl.classList.remove('show');
+  }
+
+  // El aro y el núcleo laten con el beat real de la partida
+  const _rgPrevRender = render;
+  render = function(now) {
+    _rgPrevRender(now);
+    if (!rgVisible || !rgRing) return;
+    const bd = (60 / config.bpm) * 1000;
+    const phase = (((now - state.lastBeatTime) % bd) + bd) % bd / bd;
+    const pulse = Math.pow(1 - phase, 2.2);
+    rgRing.style.transform = 'scale(' + (0.9 + (1 - pulse) * 0.45) + ')';
+    rgRing.style.opacity = String(0.35 + pulse * 0.65);
+    rgCore.style.transform = 'scale(' + (0.8 + pulse * 0.6) + ')';
+  };
+
+  // Actividad del jugador: cualquier movimiento (swipe, teclas) cierra la guía y reinicia el reloj de inactividad
+  const _rgPrevTryMove = tryMovePlayer;
+  tryMovePlayer = function(dx, dy) {
+    rgLastActive = performance.now();
+    rgHide();
+    _rgPrevTryMove(dx, dy);
+  };
+  // Tocar para bailar cuenta como actividad (no vuelve a mostrar la guía), pero no la cierra
+  const _rgPrevStepDance = stepDance;
+  stepDance = function() {
+    rgLastActive = performance.now();
+    return _rgPrevStepDance.apply(this, arguments);
+  };
+
+  // Al iniciar la partida del club
+  const _rgPrevStart = startGameWithMode;
+  startGameWithMode = function(mode) {
+    _rgPrevStart(mode);
+    rgLastActive = performance.now();
+    rgHide();
+    if (state.mapMode === 'rooms') setTimeout(rgShow, 350);
+  };
+
+  // 10 segundos sin moverse: vuelve a aparecer; si la partida no está en juego, se oculta
+  setInterval(() => {
+    if (state.screen !== 'playing' || state.mapMode !== 'rooms') { rgHide(); return; }
+    if (!rgVisible && performance.now() - rgLastActive >= RG_IDLE_MS) rgShow();
+  }, 400);
 
 })();
 </script>
