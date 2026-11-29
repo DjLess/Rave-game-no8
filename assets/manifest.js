@@ -3,140 +3,188 @@ window.SPRITE_MANIFEST = {
   "player1": {
    "src": "assets/players/player1.png",
    "cw": 72,
-   "ch": 68,
+   "ch": 80,
    "anims": {
-    "idle": {
+    "stand": {
      "row": 0,
-     "n": 6
+     "n": 4
     },
     "walk": {
      "row": 1,
      "n": 6
     },
-    "run": {
+    "walk_up": {
      "row": 2,
      "n": 6
     },
-    "jump": {
+    "walk_down": {
      "row": 3,
      "n": 6
     },
     "fall": {
      "row": 4,
-     "n": 6
+     "n": 4
+    },
+    "slip": {
+     "row": 5,
+     "n": 4
     },
     "hurt": {
-     "row": 5,
+     "row": 6,
+     "n": 3
+    },
+    "dance_1": {
+     "row": 7,
      "n": 6
     },
-    "die": {
-     "row": 6,
-     "n": 5
+    "dance_2": {
+     "row": 8,
+     "n": 6
+    },
+    "dance_3": {
+     "row": 9,
+     "n": 6
     }
    }
   },
   "player2": {
    "src": "assets/players/player2.png",
    "cw": 72,
-   "ch": 68,
+   "ch": 80,
    "anims": {
-    "idle": {
+    "stand": {
      "row": 0,
-     "n": 5
+     "n": 4
     },
     "walk": {
      "row": 1,
-     "n": 5
+     "n": 6
     },
-    "run": {
+    "walk_up": {
      "row": 2,
-     "n": 5
+     "n": 6
     },
-    "jump": {
+    "walk_down": {
      "row": 3,
-     "n": 5
+     "n": 6
     },
     "fall": {
      "row": 4,
-     "n": 5
+     "n": 4
+    },
+    "slip": {
+     "row": 5,
+     "n": 4
     },
     "hurt": {
-     "row": 5,
-     "n": 5
-    },
-    "die": {
      "row": 6,
-     "n": 4
+     "n": 3
+    },
+    "dance_1": {
+     "row": 7,
+     "n": 6
+    },
+    "dance_2": {
+     "row": 8,
+     "n": 6
+    },
+    "dance_3": {
+     "row": 9,
+     "n": 6
     }
    }
   },
   "player3": {
    "src": "assets/players/player3.png",
    "cw": 72,
-   "ch": 68,
+   "ch": 80,
    "anims": {
-    "idle": {
+    "stand": {
      "row": 0,
      "n": 4
     },
     "walk": {
      "row": 1,
-     "n": 4
+     "n": 6
     },
-    "run": {
+    "walk_up": {
      "row": 2,
-     "n": 4
+     "n": 6
     },
-    "jump": {
+    "walk_down": {
      "row": 3,
-     "n": 4
+     "n": 6
     },
     "fall": {
      "row": 4,
      "n": 4
     },
-    "hurt": {
+    "slip": {
      "row": 5,
      "n": 4
     },
-    "die": {
+    "hurt": {
      "row": 6,
-     "n": 4
+     "n": 3
+    },
+    "dance_1": {
+     "row": 7,
+     "n": 6
+    },
+    "dance_2": {
+     "row": 8,
+     "n": 6
+    },
+    "dance_3": {
+     "row": 9,
+     "n": 6
     }
    }
   },
   "player4": {
    "src": "assets/players/player4.png",
    "cw": 72,
-   "ch": 68,
+   "ch": 80,
    "anims": {
-    "idle": {
+    "stand": {
      "row": 0,
      "n": 4
     },
     "walk": {
      "row": 1,
-     "n": 4
+     "n": 6
     },
-    "run": {
+    "walk_up": {
      "row": 2,
-     "n": 4
+     "n": 6
     },
-    "jump": {
+    "walk_down": {
      "row": 3,
-     "n": 4
+     "n": 6
     },
     "fall": {
      "row": 4,
      "n": 4
     },
-    "hurt": {
+    "slip": {
      "row": 5,
      "n": 4
     },
-    "die": {
+    "hurt": {
      "row": 6,
-     "n": 4
+     "n": 3
+    },
+    "dance_1": {
+     "row": 7,
+     "n": 6
+    },
+    "dance_2": {
+     "row": 8,
+     "n": 6
+    },
+    "dance_3": {
+     "row": 9,
+     "n": 6
     }
    }
   },
