@@ -689,6 +689,33 @@
     pointer-events: auto; touch-action: manipulation;
   }
   #btnHubAddVinyls:active { transform: scale(0.94); }
+
+  /* Cadena de combo: número grande + eslabones que crecen con cada paso en ritmo */
+  #comboChain { position: absolute; top: 158px; left: 50%; transform: translateX(-50%); z-index: 22; pointer-events: none;
+    text-align: center; opacity: 0; transition: opacity 0.2s; --cc: #00f5d4; --bp: 0; }
+  #comboChain.on { opacity: 1; }
+  #comboChain .cc-num { font-weight: 900; line-height: 1; letter-spacing: 1px; color: var(--cc);
+    text-shadow: 0 0 14px var(--cc), 0 2px 0 #06050e; transform: scale(calc(1 + var(--bp) * 0.1)); }
+  #comboChain .cc-num.pop { animation: ccPop 0.28s ease-out; }
+  @keyframes ccPop { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+  #comboChain .cc-links { display: flex; justify-content: center; align-items: center; margin-top: 5px; height: 18px; }
+  #comboChain .cc-link { width: 18px; height: 10px; border: 3px solid var(--cc); border-radius: 6px; margin-left: -5px;
+    box-shadow: 0 0 8px var(--cc); background: rgba(6, 5, 14, 0.55); }
+  #comboChain .cc-link:nth-child(even) { width: 10px; height: 17px; }
+  #comboChain .cc-link:first-child { margin-left: 0; }
+  #comboChain .cc-link.new { animation: ccLink 0.3s ease-out; }
+  @keyframes ccLink { 0% { transform: scale(2.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  #comboChain.broken .cc-num { color: #ff2a85; text-shadow: 0 0 14px #ff2a85; animation: ccShake 0.4s linear; }
+  #comboChain.broken .cc-link { border-color: #ff2a85; box-shadow: 0 0 8px #ff2a85; animation: ccBreak 0.7s ease-in forwards; }
+  @keyframes ccShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  @keyframes ccBreak { 0% { transform: none; opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+
+  /* Impacto: destello, PERFECT grande, capas de música y santuario */
+  #fxFlash { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0; }
+  #beatFeedback.fb-pop { font-size: 22px; animation: fbPop 0.3s ease-out; }
+  @keyframes fbPop { 0% { transform: translateX(-50%) scale(1.8); } 100% { transform: translateX(-50%) scale(1); } }
+  #comboChain .cc-layers { margin-top: 4px; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #cfc8ee; text-shadow: 0 1px 0 #06050e; }
+  #sanctuaryModal { z-index: 55; }
 </style>
 </head>
 <body>
@@ -966,7 +993,13 @@
       atmosphere: { lasers: 4, laserSpeed: 0.0012, floorGlow: 0.32 },
       music: { bass: [0,0,36,0, 0,0,36,0, 0,0,36,0, 0,0,48,0], bassWave: 'sawtooth', cut: 520, cutAccent: 300, q: 6, decay: 0.12, gain: 0.24,
                lead: [60,63,67,72, 67,63,67,72, 58,62,65,70, 65,62,65,70], leadWave: 'sawtooth', leadVol: 0.05, leadDur: 0.1, leadCut: 3200,
-               hats: [.05,.05,.1,.05, .05,.05,.1,.05, .05,.05,.1,.05, .05,.12,.12,.12], ticks: 0, clap: [4, 12] } }
+               hats: [.05,.05,.1,.05, .05,.05,.1,.05, .05,.05,.1,.05, .05,.12,.12,.12], ticks: 0, clap: [4, 12] } },
+    { name: 'Cabina Final', bpm: 150, accent: '#ffd60a',
+      pal: [[255, 214, 10], [255, 42, 133], [139, 92, 246]],
+      atmosphere: { lasers: 5, laserSpeed: 0.0015, floorGlow: 0.36 },
+      music: { bass: [31,0,31,31, 0,31,43,0, 31,31,0,31, 34,0,43,31], bassWave: 'sawtooth', cut: 700, cutAccent: 400, q: 9, decay: 0.1, gain: 0.24,
+               lead: [67,0,70,0, 74,0,70,0, 67,0,70,0, 77,0,74,0], leadWave: 'sawtooth', leadVol: 0.05, leadDur: 0.1, leadCut: 3400,
+               hats: [.05,.05,.11,.05, .05,.05,.11,.05, .05,.05,.11,.05, .05,.05,.11,.05], ticks: 0, clap: [4, 12] } }
   ];
 
   // ---- Diseño base de piso y paredes por nivel (estático). Los colores solo se animan con combo > 4 ----
@@ -975,7 +1008,8 @@
     { floorA: [0, 190, 210],  floorB: [40, 110, 230], wall: [30, 80, 170],  floor: 'checker',  wallStyle: 'brick'   }, // Sótano Neón
     { floorA: [150, 70, 230], floorB: [110, 50, 200], wall: [90, 40, 170],  floor: 'diamonds', wallStyle: 'panels'  }, // Club Ultravioleta
     { floorA: [230, 120, 30], floorB: [200, 90, 20],  wall: [140, 70, 30],  floor: 'plates',   wallStyle: 'stripes' }, // Horno Industrial
-    { floorA: [230, 30, 70],  floorB: [150, 30, 160], wall: [110, 20, 60],  floor: 'grid',     wallStyle: 'circuit' }  // Matriz Final
+    { floorA: [230, 30, 70],  floorB: [150, 30, 160], wall: [110, 20, 60],  floor: 'grid',     wallStyle: 'circuit' }, // Matriz Final
+    { floorA: [250, 204, 21], floorB: [120, 60, 200], wall: [60, 30, 110], floor: 'plates', wallStyle: 'circuit' }  // Cabina Final (jefe)
   ];
   let lvFx = 0;   // 0 = diseño base estático, 1 = colores animados al ritmo (combo > 4)
 
@@ -6458,10 +6492,12 @@ function generateArena() {
   //   Nivel 3  NINJA SOMBRA (ninja)   carga en línea (se vuelve de 3 carriles al enfurecerse)
   //   Nivel 4  REY DEL DROP (boss)    anillos / donut / diagonales según su fase; invoca bouncers
   // =========================================================================
-  const BOSS_DEFS = {
-    1: { id: 'glitch', name: 'MC GLITCH',    hp: 3, anim: 'robot', K: 1.7, filter: 'hue-rotate(110deg) saturate(1.9) brightness(1.1)', rgb: [0, 255, 170],  glow: '#00ffaa' },
+  const BOSS_DEFS_UNUSED = {   // ya no aparecen en niveles 2-4 (guardados por si se reutilizan)
     2: { id: 'shadow', name: 'NINJA SOMBRA', hp: 4, anim: 'ninja', K: 1.6, filter: 'hue-rotate(255deg) saturate(2.2) brightness(0.8)', rgb: [192, 80, 255], glow: '#c050ff' },
     3: { id: 'rey',    name: 'REY DEL DROP', hp: 5, anim: 'boss',  K: 2.2, filter: 'saturate(1.5) brightness(1.05)',                   rgb: [255, 60, 90],  glow: '#ff3c5a' }
+  };
+  const BOSS_DEFS = {   // solo el nivel 5 (índice 4) tiene boss propio: MC GLITCH
+    4: { id: 'glitch', name: 'MC GLITCH',    hp: 3, anim: 'robot', K: 1.7, filter: 'hue-rotate(110deg) saturate(1.9) brightness(1.1)', rgb: [0, 255, 170],  glow: '#00ffaa' }
   };
   STEP_AURA_TYPES.push('boss');   // el aura STEP también golpea a estos jefes
 
@@ -6868,6 +6904,347 @@ function generateArena() {
       return r;
     };
   })();
+
+  // =========================================================================
+  // CANCIÓN POR NIVEL (intro → build → drop → breakdown → build → drop 2) + NIVEL 5 (JEFE FINAL)
+  // Mantiene el kick 4 on the floor y el pulso del juego. Solo cambia qué capas suenan en cada compás.
+  // =========================================================================
+  const SONG_FRACS = [['intro', .14], ['build', .07], ['drop', .25], ['break', .12], ['build', .07], ['drop2', .35]];
+  function songBuild(bpm) {
+    const total = Math.round(LEVEL_SECONDS * bpm / 240);   // compases de 4 tiempos que caben en el nivel
+    let from = 0;
+    return SONG_FRACS.map(([n, f], i) => {
+      const len = i === SONG_FRACS.length - 1 ? Math.max(4, total - from) : Math.max(4, Math.round(total * f / 4) * 4);
+      const sec = { n, from, to: from + len }; from += len; return sec;
+    });
+  }
+  audio.playRiser = function(time, dur) {
+    const c = this.ctx, n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = b;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2;
+    f.frequency.setValueAtTime(300, time); f.frequency.exponentialRampToValueAtTime(7000, time + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(0.001, time);
+    g.gain.exponentialRampToValueAtTime(0.2, time + dur); g.gain.linearRampToValueAtTime(0, time + dur + 0.05);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(time);
+  };
+  audio.playCrash = function(time) {
+    const c = this.ctx, n = Math.floor(c.sampleRate * 1.2), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = b;
+    const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 5000;
+    const g = c.createGain(); g.gain.setValueAtTime(0.3, time); g.gain.exponentialRampToValueAtTime(0.001, time + 1.2);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(time);
+  };
+
+  const _songPrevStart = audio.start;
+  audio.start = function() { this.bar = -1; this.song = null; _songPrevStart.call(this); };
+
+  const _songPrevTrigger = audio.triggerStep;
+  audio.triggerStep = function(step, time) {
+    if (state.mapMode === 'rooms' && state.levelTheme) {
+      if (!this.song || this.songBpm !== config.bpm) { this.song = songBuild(config.bpm); this.songBpm = config.bpm; }
+      if (step === 0) this.bar = (this.bar == null ? -1 : this.bar) + 1;
+    }
+    _songPrevTrigger.call(this, step, time);
+  };
+
+  const _songPrevThemed = audio.playThemedStep;
+  audio.playThemedStep = function(m, step, time) {
+    if (!(state.mapMode === 'rooms' && state.levelTheme && this.song)) { _songPrevThemed.call(this, m, step, time); return; }
+    const bar = Math.max(0, this.bar || 0);
+    const sec = this.song.find(s => bar >= s.from && bar < s.to) || this.song[this.song.length - 1];
+    const len = sec.to - sec.from, p = Math.min(1, (bar - sec.from + step / 16) / len), barsLeft = sec.to - bar;
+    const barSec = (60 / config.bpm) * 4, off = step % 4 === 2, S = sec.n;
+    let hat = 0, clap = false, bass = false, lead = false, cutMul = 1, mm = m, cv = 0.7, hatCut = false;
+
+    if (S === 'intro') { hat = off ? 0.07 : 0; clap = p >= 0.5 && (step === 4 || step === 12); }
+    else if (S === 'build') {
+      hat = step % 2 === 0 ? 0.05 + 0.06 * p : 0.03 + 0.05 * p; clap = step === 4 || step === 12; bass = true; cutMul = 0.25 + 0.9 * p; cv = 0.5 + 0.5 * p;
+      if (barsLeft <= 2) { const ev = barsLeft === 2 ? 2 : 1; if (step % ev === 0) clap = true; cv = 0.5 + 0.5 * p; }
+    }
+    else if (S === 'break') { lead = true; mm = Object.assign({}, m, { leadDur: m.leadDur * 2.5, leadVol: m.leadVol * 1.3 }); }
+    else {   // drop y drop 2: todo el arreglo completo
+      const hv = m.hats[step]; hat = hv > 0 ? hv : (off ? 0.09 : 0.03); clap = m.clap.includes(step); bass = true; lead = true;
+    }
+
+    // Capas por combo: x2 hats, x3 clap, x5 bajo, x8 lead. Al romperse el combo todo se corta (queda solo el kick).
+    const cmb = state.combo || 1;
+    if (cmb < 2) hat = 0;
+    if (cmb < 3) clap = false;
+    if (cmb < 5) bass = false;
+    if (cmb < 8) lead = false;
+    if (step === 0 && bar === sec.from && cmb >= 3) {
+      if (S === 'build') this.playRiser(time, len * barSec);
+      if (S === 'drop' || S === 'drop2') this.playCrash(time);
+    }
+    if (hat > 0 && !this.playSample('hat', time, null, Math.min(1, hat / 0.09))) this.playHat(time, hat);
+    if (clap && !this.playSample('clap', time, null, S === 'build' ? cv : 1)) this.playClap(time);
+    const b = m.bass[step % m.bass.length];
+    if (bass && b && !this.playSample('bass', time, b)) {
+      this.playThemedBass(Object.assign({}, m, { cut: m.cut * cutMul, cutAccent: (m.cutAccent || 0) * cutMul }), time, 440 * Math.pow(2, (b - 69) / 12), step);
+    }
+    let l = m.lead[step % m.lead.length];
+    if (lead && l) {
+      if (S === 'drop2' && bar % 2 === 1) l += 12;   // variación en el segundo drop
+      if (!this.playSample('lead', time, l)) this.playLead(mm, time, 440 * Math.pow(2, (l - 69) / 12));
+    }
+  };
+
+  // ---- Nivel 5: sala sencilla con el jefe final (MC GLITCH) ----
+  function bossRoomMap() {
+    const S = 15, rows = [];
+    for (let y = 0; y < S; y++) {
+      let r = '';
+      for (let x = 0; x < S; x++) r += (x === 0 || y === 0 || x === S - 1 || y === S - 1 || ((x === 4 || x === 10) && (y === 4 || y === 10))) ? 'X' : '.';
+      rows.push(r);
+    }
+    return 'RAVE_MAP_V1|' + S + '|' + rows.join('/') + '|P@7,12';
+  }
+  const _b5PrevGenerateArena = generateArena;
+  generateArena = function() {
+    if (!(state.mapMode === 'rooms' && state.levelTheme && levelState.idx === TOTAL_LEVELS - 1)) { _b5PrevGenerateArena(); return; }
+    loadMapFromString(bossRoomMap());
+    state.collectibles = []; state.obstacles = []; state.lostRavers = []; state.groupTargets = []; state.door = null;
+    necroState.floorItems = []; state.isAnchored = false; state.stickyCharge = 0;
+    state.clubMeta = { centerDancefloor: { x0: 2, y0: 2, x1: 12, y1: 12, cx: 7, cy: 7 }, rooms: [], thresholds: [], djBooths: [], barZones: [] };
+    updateAnchorUI(); updateDoorUI();
+    turboBoss = bossCreate(BOSS_DEFS[4], { x: 7, y: 3 }, { x: 0, y: 1 });
+    state.obstacles.push(turboBoss);
+    setTimeout(() => {
+      if (state.screen === 'playing' && turboBoss && state.obstacles.includes(turboBoss)) showFeedback('👑 JEFE FINAL: ' + turboBoss.name, '#ff3c5a');
+    }, 1300);
+  };
+  const _b5PrevTurboCheck = turboCheck;
+  turboCheck = function() {
+    if (state.mapMode === 'rooms' && levelState.idx === TOTAL_LEVELS - 1) {
+      const b = turboBoss;
+      if (!b || b.defeated || state.obstacles.includes(b)) return;
+      b.defeated = true; turboBoss = null;
+      levelState.busy = true;   // congela el cronómetro mientras se muestra la victoria
+      state.shockwaves.push({ x: b.x, y: b.y, radius: 0.2, alpha: 0.95 }); state.shake = 14;
+      audio.playSfx('door_open');
+      showFeedback('👑 ¡' + (b.name || 'JEFE') + ' DERROTADO!', '#ffd60a');
+      setTimeout(() => { if (state.screen === 'playing' && !levelState.victory) showVictory(); }, 1200);
+      return;
+    }
+    _b5PrevTurboCheck();
+  };
+
+  // =========================================================================
+  // CADENA DE COMBO (solo visual, no cambia ninguna mecánica)
+  // Número grande y fijo en pantalla + eslabones que se suman en cada paso; al romperse, la cadena se desarma.
+  // =========================================================================
+  const ccEl = document.createElement('div');
+  ccEl.id = 'comboChain';
+  ccEl.innerHTML = '<div class="cc-num"></div><div class="cc-links"></div><div class="cc-layers"></div>';
+  document.getElementById('app').appendChild(ccEl);
+  const ccNum = ccEl.querySelector('.cc-num'), ccLinks = ccEl.querySelector('.cc-links');
+  const CC_MAX_LINKS = 10;
+  let ccLast = 1, ccBreakTimer = null;
+
+  function ccDrawLinks(c, grew) {
+    const n = Math.min(c, CC_MAX_LINKS);
+    ccLinks.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const l = document.createElement('span');
+      l.className = 'cc-link' + (grew && i === n - 1 ? ' new' : '');
+      ccLinks.appendChild(l);
+    }
+  }
+
+  const _ccPrevRender = render;
+  render = function(now) {
+    _ccPrevRender(now);
+    if (state.screen !== 'playing' && state.screen !== 'paused') {
+      ccEl.classList.remove('on', 'broken'); ccLast = 1; return;
+    }
+    const c = state.combo || 1;
+    if (c !== ccLast) {
+      if (c > ccLast) {                                        // la cadena crece
+        if (ccBreakTimer) { clearTimeout(ccBreakTimer); ccBreakTimer = null; }
+        ccEl.classList.remove('broken');
+        if (c >= 2) {
+          ccDrawLinks(c, true);
+          ccNum.textContent = 'x' + c;
+          ccNum.classList.remove('pop'); void ccNum.offsetWidth; ccNum.classList.add('pop');
+          ccEl.classList.add('on');
+        }
+      } else if (ccLast >= 3) {                                // la cadena se rompe: los eslabones salen disparados
+        ccLinks.querySelectorAll('.cc-link').forEach(l => {
+          l.style.setProperty('--dx', ((Math.random() - 0.5) * 120) + 'px');
+          l.style.setProperty('--dy', (20 + Math.random() * 50) + 'px');
+          l.style.setProperty('--rot', ((Math.random() - 0.5) * 360) + 'deg');
+        });
+        ccNum.textContent = 'x' + ccLast + ' ✖';
+        ccEl.classList.add('broken');
+        if (ccBreakTimer) clearTimeout(ccBreakTimer);
+        ccBreakTimer = setTimeout(() => { ccEl.classList.remove('on', 'broken'); ccBreakTimer = null; }, 750);
+      } else {
+        ccEl.classList.remove('on', 'broken');
+      }
+      ccLast = c;
+    }
+    if (c >= 2 && !ccEl.classList.contains('broken')) {
+      const st = getComboVisualStyle(c, now);
+      ccEl.style.setProperty('--cc', st.glow);
+      ccNum.style.fontSize = (28 + Math.min(c, 16)) + 'px';
+      const bd = (60 / config.bpm) * 1000;
+      const phase = (((now - state.lastBeatTime) % bd) + bd) % bd / bd;
+      ccEl.style.setProperty('--bp', Math.pow(1 - phase, 2.2).toFixed(2));
+    }
+  };
+
+  // =========================================================================
+  // IMPACTO (destello, temblor, partículas, pausa breve, PERFECT/GOOD) + SANTUARIO ENTRE NIVELES
+  // Todo es una capa encima de lo existente: no cambia reglas de movimiento, daño ni ritmo.
+  // =========================================================================
+  const appEl = document.getElementById('app');
+  const fxFlashEl = document.createElement('div'); fxFlashEl.id = 'fxFlash'; appEl.appendChild(fxFlashEl);
+  function fxFlash(color, a) {
+    fxFlashEl.style.transition = 'none'; fxFlashEl.style.background = color; fxFlashEl.style.opacity = a;
+    void fxFlashEl.offsetWidth;
+    fxFlashEl.style.transition = 'opacity 0.35s'; fxFlashEl.style.opacity = 0;
+  }
+  let fxFreezeUntil = 0;
+  function fxFreeze(ms) { fxFreezeUntil = Math.max(fxFreezeUntil, performance.now() + ms); }   // pausa visual breve
+  const fxParts = [];
+  function fxBurst(gx, gy, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 3.5;
+      fxParts.push({ x: gx + 0.5, y: gy + 0.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.2, life: 1, color, r: 2 + Math.random() * 3 });
+    }
+  }
+
+  // PERFECT / GOOD: "ON BEAT" pasa a "GOOD" y PERFECT sale grande
+  const _fxPrevFeedback = showFeedback;
+  showFeedback = function(text, color) {
+    if (text === 'ON BEAT') { text = 'GOOD'; color = '#7dd3fc'; }
+    _fxPrevFeedback(text, color);
+    beatFeedback.classList.remove('fb-pop');
+    if (typeof text === 'string' && text.includes('PERFECT')) { void beatFeedback.offsetWidth; beatFeedback.classList.add('fb-pop'); }
+  };
+
+  // Golpes del aura STEP: pausa breve; si el enemigo cae: temblor, destello y partículas
+  const _fxPrevAura = stepAuraPulse;
+  stepAuraPulse = function() {
+    const mobs = () => state.obstacles.filter(o => STEP_AURA_TYPES.includes(o.type));
+    const hpSum = a => a.reduce((t, o) => t + (o.hp === undefined ? 1 : o.hp), 0);
+    const before = mobs().map(o => [o, o.x, o.y]), hp0 = hpSum(before.map(b => b[0]));
+    _fxPrevAura();
+    const hp1 = hpSum(mobs());
+    if (hp1 < hp0 - 1e-6) fxFreeze(50);
+    let killed = false;
+    for (const [o, x, y] of before) if (!state.obstacles.includes(o)) { killed = true; fxBurst(x, y, '#ff2a85', 14); }
+    if (killed) { fxFlash('#ffffff', 0.3); state.shake = Math.max(state.shake, 12); fxFreeze(90); }
+  };
+  const _fxPrevDamage = damagePlayer;
+  damagePlayer = function(reason, isMissedBeat) {
+    const l = necroState.lives;
+    _fxPrevDamage(reason, isMissedBeat);
+    if (necroState.lives < l) { fxFreeze(70); fxFlash('#ff2a85', 0.3); }
+  };
+
+  // Vinilos: partículas doradas (y bonus de "Vinilos dorados")
+  const runBoons = { comboStart: 1, extraTime: 0, vinylBonus: 0 };
+  const _fxPrevCollect = checkCollectibles;
+  checkCollectibles = function() {
+    const s0 = state.score;
+    _fxPrevCollect();
+    if (state.score > s0) {
+      fxBurst(state.player.x, state.player.y, '#fee440', 12);
+      if (state.mapMode === 'rooms' && runBoons.vinylBonus) { state.score += runBoons.vinylBonus; updateHud(); }
+    }
+  };
+
+  // Render: pausa visual, destello al subir el combo, capas de música en la cadena y partículas
+  let fxLastT = 0, fxLastCombo = 1;
+  const ccLayersEl = ccEl.querySelector('.cc-layers');
+  const _fxPrevRender = render;
+  render = function(now) {
+    if (performance.now() < fxFreezeUntil) { requestAnimationFrame(render); return; }   // la pausa visual no debe cortar el bucle de dibujo
+    _fxPrevRender(now);
+    const dt = Math.min(0.05, (now - fxLastT) / 1000) || 0.016; fxLastT = now;
+    if (state.screen !== 'playing' && state.screen !== 'paused') { fxParts.length = 0; fxLastCombo = 1; return; }
+    const c = state.combo || 1;
+    if (c !== fxLastCombo) {
+      if (c > fxLastCombo) {
+        const big = c % 5 === 0;
+        state.shake = Math.max(state.shake, big ? 9 : 3);
+        fxFlash(getComboVisualStyle(c, now).glow, big ? 0.28 : 0.1);
+      }
+      const L = [];
+      if (c >= 2) L.push('HATS'); if (c >= 3) L.push('CLAP'); if (c >= 5) L.push('BAJO'); if (c >= 8) L.push('LEAD');
+      const nxt = c < 2 ? 2 : c < 3 ? 3 : c < 5 ? 5 : c < 8 ? 8 : 0;
+      ccLayersEl.textContent = (state.mapMode === 'rooms' && c >= 2) ? L.join(' + ') + (nxt ? '  ▸ x' + nxt : '') : '';
+      fxLastCombo = c;
+    }
+    if (!fxParts.length) return;
+    const dpr = window.devicePixelRatio, w = canvas.width / dpr, h = canvas.height / dpr, ts = config.tileSize;
+    const o = camOrigin(w, h, ts);
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = fxParts.length - 1; i >= 0; i--) {
+      const q = fxParts[i];
+      q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 5 * dt; q.life -= dt * 1.8;
+      if (q.life <= 0) { fxParts.splice(i, 1); continue; }
+      ctx.globalAlpha = q.life; ctx.fillStyle = q.color; ctx.shadowColor = q.color; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(o.x + q.x * ts, o.y + q.y * ts, q.r * q.life + 0.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  // ---- Santuario: al llegar a cada nivel nuevo eliges 1 de 3 bendiciones para el resto de la partida ----
+  const BOONS = [
+    { id: 'heart',  icon: '❤️', name: 'Corazón extra',  desc: 'Ganas 1 vida ahora.', apply() { necroState.lives++; renderNecroHud(); } },
+    { id: 'shades', icon: '🕶️', name: 'Escudo Shades',  desc: 'Un escudo que absorbe 2 golpes.', apply() { necroState.slots.shades = { name: 'Shades', shield: 2 }; renderNecroHud(); } },
+    { id: 'drop',   icon: '🎛', name: 'Drop cargado',   desc: 'Recibes un Drop listo para activar.', apply() { necroState.slots.special = { name: 'Drop', type: 'drop_item' }; renderNecroHud(); } },
+    { id: 'combo',  icon: '🔥', name: 'Racha inicial',  desc: 'Cada nivel empieza con combo x4: la música arranca con más capas.', apply() { runBoons.comboStart = 4; state.combo = Math.max(state.combo, 4); updateHud(); } },
+    { id: 'time',   icon: '⏱', name: 'Tiempo extra',   desc: '+30 s en este nivel y en los siguientes.', apply() { runBoons.extraTime += 30; levelState.timeLeft += 30; updateLevelHud(); } },
+    { id: 'vinyl',  icon: '💿', name: 'Vinilos dorados', desc: 'Cada vinilo vale +1 extra.', apply() { runBoons.vinylBonus += 1; } }
+  ];
+  const scEl = document.createElement('div');
+  scEl.id = 'sanctuaryModal'; scEl.className = 'overlay hidden';
+  scEl.innerHTML = '<div class="title-badge">⛪ Santuario</div><p class="subtitle">Elige una bendición para el resto de la partida</p><div id="scChoices" style="width:100%;max-width:320px"></div>';
+  appEl.appendChild(scEl);
+
+  function openSanctuary() {
+    const pool = levelShuffle(BOONS.filter(b => !(b.id === 'shades' && necroState.slots.shades) && !(b.id === 'drop' && necroState.slots.special)));
+    const box = scEl.querySelector('#scChoices'); box.innerHTML = '';
+    pool.slice(0, 3).forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn-primary';
+      btn.style.cssText = 'text-transform:none;text-align:left;max-width:none;margin-bottom:10px';
+      btn.innerHTML = '<span style="font-size:17px">' + b.icon + ' ' + b.name + '</span><br><span style="font-weight:600;font-size:12px;letter-spacing:0">' + b.desc + '</span>';
+      btn.addEventListener('click', () => { b.apply(); closeSanctuary(); });
+      box.appendChild(btn);
+    });
+    state.screen = 'paused';
+    scEl.classList.remove('hidden');
+  }
+  function closeSanctuary() {
+    scEl.classList.add('hidden');
+    state.screen = 'playing';
+    audio.nextNoteTime = (audio.ctx ? audio.ctx.currentTime : 0) + 0.05;   // la canción arranca limpia al elegir
+    audio.step16 = 0; audio.bar = -1; audio.song = null;
+    state.lastBeatTime = performance.now();
+    showFeedback('✨ BENDICIÓN ACTIVA', '#fee440');
+  }
+  const _scPrevBegin = beginLevel;
+  beginLevel = function(idx, reason) {
+    _scPrevBegin(idx, reason);
+    if (runBoons.comboStart > 1) state.combo = Math.max(state.combo, runBoons.comboStart);
+    if (runBoons.extraTime) levelState.timeLeft += runBoons.extraTime;
+    updateHud(); updateLevelHud();
+    if (state.mapMode === 'rooms' && idx >= 1 && state.screen === 'playing') openSanctuary();
+  };
+  const _scPrevStart = startGameWithMode;
+  startGameWithMode = function(mode) {
+    runBoons.comboStart = 1; runBoons.extraTime = 0; runBoons.vinylBonus = 0;
+    scEl.classList.add('hidden');
+    _scPrevStart(mode);
+  };
 
 })();
 </script>
