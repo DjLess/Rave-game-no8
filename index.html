@@ -1,1821 +1,1425 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rave of the Circle — Prototipo Móvil</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: none;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rave of the Circle — Mobile Rave Prototype (sprites)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
 
-        html, body {
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-            background-color: #07060d;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            color: #ffffff;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07060d;
+      color: #f4f3ff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
 
-        /* Canvas al 100% del ancho y alto sin bordes ni márgenes */
-        #gameCanvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
-        }
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-        /* HUD Superior Limpio */
-        #hud-top {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            padding: 10px 14px;
-            background: linear-gradient(180deg, rgba(7, 6, 13, 0.96) 0%, rgba(7, 6, 13, 0.72) 75%, rgba(7, 6, 13, 0) 100%);
-            pointer-events: none;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+    #hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      background: rgba(10, 9, 20, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-        .hud-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-            gap: 8px;
-        }
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
-        .level-pill {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 0.6px;
-        }
+    .badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
 
-        .level-tag {
-            background: linear-gradient(90deg, #00f5d4, #ff007f);
-            color: #07060d;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-weight: 900;
-            font-size: 11px;
-        }
+    .badge-level {
+      background: linear-gradient(135deg, #ff007f, #7000ff);
+      border: none;
+      color: #fff;
+    }
 
-        .bpm-badge {
-            font-size: 12px;
-            font-weight: 800;
-            color: #00f5d4;
-            letter-spacing: 0.5px;
-        }
+    #vibe-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
 
-        #btn-drop-test {
-            pointer-events: auto;
-            background: rgba(255, 0, 127, 0.2);
-            border: 1px solid #ff007f;
-            color: #ff80bf;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: transform 0.1s ease, background 0.15s ease;
-        }
+    #vibe-bar-fill {
+      height: 100%;
+      width: 85%;
+      background: linear-gradient(90deg, #00f5d4, #00bbf9, #f15bb5);
+      transition: width 0.12s ease-out;
+    }
 
-        #btn-drop-test:active {
-            transform: scale(0.94);
-            background: #ff007f;
-            color: #ffffff;
-        }
+    #btn-drop-test {
+      background: #ffbe0b;
+      color: #090812;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
 
-        .stat-box {
-            display: flex;
-            flex-direction: column;
-        }
+    #canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
 
-        .stat-label {
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #94a3b8;
-            font-weight: 700;
-        }
+    canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-        .stat-value {
-            font-size: 19px;
-            font-weight: 900;
-            line-height: 1.1;
-            font-variant-numeric: tabular-nums;
-        }
+    #beat-bar-wrap {
+      width: 100%;
+      height: 20px;
+      background: #0d0b1a;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .vibe-container {
-            flex: 1;
-            max-width: 48%;
-        }
+    #beat-target {
+      width: 26px;
+      height: 14px;
+      border: 2px solid #00f5d4;
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(0, 245, 212, 0.6);
+    }
 
-        .vibe-bar-bg {
-            width: 100%;
-            height: 9px;
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 999px;
-            overflow: hidden;
-            margin-top: 4px;
-        }
+    .beat-pulse-left, .beat-pulse-right {
+      position: absolute;
+      top: 5px;
+      width: 8px;
+      height: 10px;
+      background: #ff007f;
+      border-radius: 2px;
+    }
 
-        #vibe-fill {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, #00f5d4, #ff007f);
-            transition: width 0.12s ease-out;
-        }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(6, 5, 14, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 14px;
+    }
 
-        /* Banner Flotante de Clímax / Buildup */
-        #climax-banner {
-            position: fixed;
-            top: 21%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            z-index: 15;
-            text-align: center;
-            width: 92vw;
-        }
+    #overlay.hidden {
+      display: none;
+    }
 
-        #climax-title {
-            font-size: 30px;
-            font-weight: 900;
-            letter-spacing: 2px;
-            color: #ffffff;
-            text-shadow: 0 0 18px #ff007f, 0 2px 8px #000000;
-        }
+    #overlay h1 {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #00f5d4;
+    }
 
-        #climax-sub {
-            font-size: 13px;
-            font-weight: 800;
-            color: #00f5d4;
-            letter-spacing: 1px;
-            margin-top: 2px;
-            text-shadow: 0 2px 6px #000000;
-        }
+    #overlay p {
+      font-size: 14px;
+      color: #c9c7e0;
+      max-width: 360px;
+      line-height: 1.45;
+    }
 
-        /* Barra de Ritmo Inferior */
-        #rhythm-hud {
-            position: fixed;
-            bottom: 16px;
-            left: 0;
-            width: 100vw;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            pointer-events: none;
-            z-index: 10;
-        }
+    .legend-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px;
+      width: 100%;
+      max-width: 360px;
+      text-align: left;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-        #feedback-text {
-            font-size: 16px;
-            font-weight: 900;
-            letter-spacing: 1.5px;
-            height: 22px;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
-            margin-bottom: 6px;
-            transition: transform 0.08s ease;
-        }
+    #btn-action {
+      margin-top: 6px;
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #07060d;
+      background: linear-gradient(90deg, #00f5d4, #00bbf9);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+    }
 
-        .beat-track {
-            position: relative;
-            width: 82vw;
-            max-width: 400px;
-            height: 26px;
-            background: rgba(12, 11, 24, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            border-radius: 999px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
-        }
-
-        .beat-target {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            border: 3px solid #ffffff;
-            box-shadow: 0 0 14px rgba(255, 255, 255, 0.65);
-            z-index: 2;
-            transition: transform 0.06s ease;
-        }
-
-        .beat-pulse-left, .beat-pulse-right {
-            position: absolute;
-            top: 50%;
-            width: 9px;
-            height: 20px;
-            border-radius: 5px;
-            transform: translateY(-50%);
-            background: #00f5d4;
-            box-shadow: 0 0 10px #00f5d4;
-        }
-
-        .controls-hint {
-            margin-top: 6px;
-            font-size: 11px;
-            color: rgba(255, 255, 255, 0.65);
-            letter-spacing: 0.3px;
-            text-shadow: 0 1px 4px #000000;
-        }
-
-        /* Pantalla de Inicio / Fin / Nivel Superado */
-        #overlay-screen {
-            position: fixed;
-            inset: 0;
-            background: rgba(7, 6, 13, 0.92);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            text-align: center;
-            z-index: 30;
-        }
-
-        .logo-badge {
-            font-size: 11px;
-            letter-spacing: 2.5px;
-            color: #00f5d4;
-            text-transform: uppercase;
-            margin-bottom: 8px;
-            font-weight: 800;
-        }
-
-        h1 {
-            font-size: 34px;
-            font-weight: 900;
-            line-height: 1.08;
-            margin-bottom: 14px;
-            background: linear-gradient(135deg, #ffffff 15%, #00f5d4 55%, #ff007f 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .instructions-card {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 14px;
-            padding: 16px;
-            max-width: 360px;
-            width: 100%;
-            margin-bottom: 22px;
-            text-align: left;
-            font-size: 13px;
-            line-height: 1.5;
-            color: #e2e8f0;
-        }
-
-        .instructions-card li {
-            margin-bottom: 8px;
-            list-style: none;
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-        }
-
-        .instructions-card li:last-child {
-            margin-bottom: 0;
-        }
-
-        .start-btn {
-            background: linear-gradient(90deg, #00f5d4, #ff007f);
-            color: #ffffff;
-            border: none;
-            padding: 15px 34px;
-            border-radius: 999px;
-            font-size: 16px;
-            font-weight: 900;
-            letter-spacing: 1.2px;
-            cursor: pointer;
-            box-shadow: 0 0 24px rgba(255, 0, 127, 0.45);
-            transition: transform 0.12s ease;
-        }
-
-        .start-btn:active {
-            transform: scale(0.95);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-    </style>
+    #toast {
+      position: absolute;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: none;
+      font-size: 15px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      opacity: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+  </style>
 </head>
 <body>
-
-    <!-- Canvas Principal al 100% de ancho -->
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- HUD Superior -->
-    <div id="hud-top">
-        <div class="hud-row">
-            <div class="level-pill">
-                <span id="hud-level-badge" class="level-tag">LVL 1</span>
-                <span id="hud-stage-name">UNDERGROUND WAREHOUSE</span>
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <span id="hud-bpm-label" class="bpm-badge">128 BPM</span>
-                <button id="btn-drop-test" title="Saltar directo al Clímax Drop">⚡ DROP</button>
-            </div>
-        </div>
-
-        <div class="hud-row">
-            <div class="vibe-container">
-                <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                    <span class="stat-label">VIBE</span>
-                    <span id="vibe-percent" style="font-size: 11px; font-weight: 800; color: #00f5d4;">100%</span>
-                </div>
-                <div class="vibe-bar-bg">
-                    <div id="vibe-fill"></div>
-                </div>
-            </div>
-
-            <div class="stat-box" style="align-items: center;">
-                <span class="stat-label">COMBO</span>
-                <span id="combo-display" class="stat-value" style="color: #ff007f;">x1</span>
-            </div>
-
-            <div class="stat-box" style="align-items: flex-end;">
-                <span id="right-stat-label" class="stat-label">AL DJ</span>
-                <span id="distance-display" class="stat-value" style="color: #00f5d4;">28m</span>
-            </div>
-        </div>
+  <div id="app">
+    <div id="hud">
+      <div class="hud-row">
+        <span class="badge badge-level" id="hud-level">LVL 1 · WAREHOUSE</span>
+        <span class="badge" id="hud-bpm">128 BPM</span>
+        <span class="badge" id="hud-combo">x1</span>
+        <button id="btn-drop-test">⚡ IR AL DROP</button>
+      </div>
+      <div class="hud-row">
+        <span style="font-size:11px;font-weight:700;color:#00f5d4;">VIBE</span>
+        <div id="vibe-bar-wrap"><div id="vibe-bar-fill"></div></div>
+        <span class="badge" id="hud-dist">36m al DJ</span>
+      </div>
     </div>
 
-    <!-- Banner de Clímax -->
-    <div id="climax-banner" class="hidden">
-        <div id="climax-title">BUILD UP...</div>
-        <div id="climax-sub">PREPÁRATE PARA EL DROP DEL DJ</div>
+    <div id="toast">PERFECT!</div>
+
+    <div id="canvas-wrap">
+      <canvas id="gameCanvas"></canvas>
     </div>
 
-    <!-- HUD Inferior de Ritmo -->
-    <div id="rhythm-hud">
-        <div id="feedback-text" style="color: #00f5d4;">¡SIGUE EL BOMBO!</div>
-        <div class="beat-track">
-            <div id="pulse-left" class="beat-pulse-left"></div>
-            <div id="beat-target" class="beat-target"></div>
-            <div id="pulse-right" class="beat-pulse-right"></div>
-        </div>
-        <div class="controls-hint">SWIPE: Moverse • TAP / ESPACIO: Anclarte</div>
+    <div id="beat-bar-wrap">
+      <div class="beat-pulse-left" id="pulse-l"></div>
+      <div id="beat-target"></div>
+      <div class="beat-pulse-right" id="pulse-r"></div>
     </div>
 
-    <!-- Pantalla de Inicio / Fin / Nivel Superado -->
-    <div id="overlay-screen">
-        <div class="logo-badge">RAVE OF THE CIRCLE • PROTOTIPO</div>
-        <h1 id="overlay-title">CONQUISTA EL<br>FRONT ROW</h1>
-        <ul id="overlay-desc" class="instructions-card">
-            <li>🎵 <span><strong>Muévete al ritmo:</strong> Desliza (Swipe) o usa flechas/WASD al golpe del bombo para llegar a la cabina del DJ.</span></li>
-            <li>⚓ <span><strong>Tap para Anclarte:</strong> Resiste empujones de <em>Moshpits</em>, despégate del suelo morado y contagia baile a las <em>Estatuas</em>.</span></li>
-            <li>💥 <span><strong>Clímax DJ Drop:</strong> Al llegar al frente, sobrevive a las ondas del DJ (<em>Tap</em> en ondas rojas, esquiva carriles o sigue las flechas) para subir de nivel.</span></li>
-        </ul>
-        <button id="start-btn" class="start-btn" data-action="START">ENTRAR A LA RAVE</button>
+    <div id="overlay">
+      <h1 id="ov-title">RAVE OF THE CIRCLE</h1>
+      <p id="ov-desc">Ábrete paso por la pista al ritmo del bombo hasta llegar frente a la cabina del DJ y sobrevivir al <b>DROP</b>.</p>
+      <div class="legend-box" id="ov-legend">
+        <div>👆 <b>Deslizar (Swipe) o Flechas:</b> Moverse / esquivar al beat.</div>
+        <div>👇 <b>Toque (Tap) o Espacio:</b> Anclarte al suelo (resiste empujones, despeja estatuas y hace Parry en el Drop).</div>
+        <div>⚡ <b>Clímax (Drop):</b> Esquiva ondas de sub-bajo y sigue las flechas del DJ para pasar al siguiente nivel.</div>
+      </div>
+      <button id="btn-action">ENTRAR A LA RAVE</button>
     </div>
+  </div>
 
-    <script>
-        /**
-         * ============================================================================
-         * CONFIGURACIÓN DE ESCENARIOS Y PROGRESIÓN DE NIVELES
-         * ============================================================================
-         */
-        const RAVE_LEVELS = [
-            {
-                level: 1,
-                name: 'Underground Warehouse',
-                bpm: 128,
-                rows: 32,
-                climaxWaves: 8,
-                density: 0.45,
-                bg: '#07060d',
-                tileEven: '#100e1c',
-                tileOdd: '#161326',
-                pulseColor: '#00f5d4',
-                accentColor: '#ff007f',
-                stickyColor: '#581c87',
-                slipperyColor: '#0e7490',
-                bassFreqs: [65.41, 65.41, 49.00, 65.41, 77.78, 65.41, 58.27, 49.00], // C2, G1, D#2, A#1
-                dropFreqs: [65.41, 130.81, 98.00, 77.78, 87.31, 98.00, 116.54, 130.81]
-            },
-            {
-                level: 2,
-                name: 'Psytrance Forest',
-                bpm: 140,
-                rows: 38,
-                climaxWaves: 10,
-                density: 0.56,
-                bg: '#060c09',
-                tileEven: '#0c1a13',
-                tileOdd: '#11241b',
-                pulseColor: '#10b981',
-                accentColor: '#f59e0b',
-                stickyColor: '#701a75',
-                slipperyColor: '#0284c7',
-                bassFreqs: [43.65, 87.31, 87.31, 87.31, 51.91, 103.83, 103.83, 103.83], // F1-F2 rolling
-                dropFreqs: [87.31, 103.83, 130.81, 174.61, 155.56, 130.81, 103.83, 98.00]
-            },
-            {
-                level: 3,
-                name: 'Hard Bunker',
-                bpm: 155,
-                rows: 44,
-                climaxWaves: 12,
-                density: 0.68,
-                bg: '#0d0508',
-                tileEven: '#1a0a10',
-                tileOdd: '#240e16',
-                pulseColor: '#ff0055',
-                accentColor: '#38bdf8',
-                stickyColor: '#4c1d95',
-                slipperyColor: '#0369a1',
-                bassFreqs: [36.71, 36.71, 73.42, 36.71, 43.65, 36.71, 32.70, 27.50], // D1 hard
-                dropFreqs: [73.42, 87.31, 110.00, 146.83, 130.81, 110.00, 98.00, 87.31]
-            }
-        ];
+  <script src="manifest.js"></script>
+  <script>
+    const LEVELS = [
+      {
+        name: "WAREHOUSE",
+        bpm: 128,
+        length: 36,
+        dropWaves: 8,
+        bg: "#080711",
+        tileA: "#121024",
+        tileB: "#17142e",
+        accent: "#00f5d4",
+        secondary: "#ff007f",
+        spawnRate: 0.34
+      },
+      {
+        name: "NEON FOREST",
+        bpm: 138,
+        length: 44,
+        dropWaves: 10,
+        bg: "#06120e",
+        tileA: "#0c221b",
+        tileB: "#102b22",
+        accent: "#39ff14",
+        secondary: "#bc13fe",
+        spawnRate: 0.42
+      },
+      {
+        name: "BOILER ACID",
+        bpm: 146,
+        length: 52,
+        dropWaves: 12,
+        bg: "#140808",
+        tileA: "#241010",
+        tileB: "#2d1414",
+        accent: "#ffbe0b",
+        secondary: "#ff0055",
+        spawnRate: 0.48
+      },
+      {
+        name: "HARD BUNKER",
+        bpm: 155,
+        length: 60,
+        dropWaves: 14,
+        bg: "#0b0614",
+        tileA: "#180e29",
+        tileB: "#201236",
+        accent: "#00bbf9",
+        secondary: "#ff2a6d",
+        spawnRate: 0.54
+      }
+    ];
 
-        function getLevelConfig(lvlNum) {
-            if (lvlNum <= RAVE_LEVELS.length) {
-                return RAVE_LEVELS[lvlNum - 1];
-            }
-            // Nivel 4+: Endless Overdrive con velocidad y densidad crecientes
-            const base = RAVE_LEVELS[(lvlNum - 1) % RAVE_LEVELS.length];
-            const extra = lvlNum - RAVE_LEVELS.length;
-            return {
-                ...base,
-                level: lvlNum,
-                name: `Endless Overdrive #${lvlNum}`,
-                bpm: Math.min(182, 155 + extra * 5),
-                rows: Math.min(54, 44 + extra * 2),
-                climaxWaves: Math.min(18, 12 + extra * 2),
-                density: Math.min(0.82, 0.68 + extra * 0.04)
-            };
+    const COLS = 7;
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const hudLevel = document.getElementById("hud-level");
+    const hudBpm = document.getElementById("hud-bpm");
+    const hudCombo = document.getElementById("hud-combo");
+    const hudDist = document.getElementById("hud-dist");
+    const vibeFill = document.getElementById("vibe-bar-fill");
+    const overlay = document.getElementById("overlay");
+    const ovTitle = document.getElementById("ov-title");
+    const ovDesc = document.getElementById("ov-desc");
+    const ovLegend = document.getElementById("ov-legend");
+    const btnAction = document.getElementById("btn-action");
+    const btnDropTest = document.getElementById("btn-drop-test");
+    const toastEl = document.getElementById("toast");
+    const pulseL = document.getElementById("pulse-l");
+    const pulseR = document.getElementById("pulse-r");
+
+    // =====================================================================
+    // SPRITES (desde manifest.js). Si falta manifest o imagen, se usa el dibujo anterior.
+    // Opciones: ?skin=1..4 elige personaje, ?sprites=0 desactiva sprites.
+    // =====================================================================
+    const M = window.SPRITE_MANIFEST;
+    const qs = new URLSearchParams(location.search);
+    const skin = Math.min(4, Math.max(1, parseInt(qs.get("skin"), 10) || 1));
+    const imgs = {}, sheets = {};
+    if (M && qs.get("sprites") !== "0") {
+      for (const [k, v] of Object.entries(M.images)) { const i = new Image(); i.src = v[0]; imgs[k] = i; }
+      for (const [k, v] of Object.entries(M.sheets)) { const i = new Image(); i.src = v.src; sheets[k] = { ...v, img: i }; }
+    }
+    const imgOk = (i) => !!(i && i.complete && i.naturalWidth > 0);
+    const getImg = (n) => (imgOk(imgs[n]) ? imgs[n] : null);
+
+    function rgba(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+    function hash2(a, b) {
+      let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) >>> 0;
+      h = (Math.imul(h ^ (h >>> 13), 1274126177)) >>> 0;
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    }
+
+    // Imagen suelta ajustada a un cuadro. o.foot: cy es la linea de los pies.
+    function spr(name, cx, cy, box, o = {}) {
+      const im = getImg(name);
+      if (!im) return false;
+      const sc = Math.min(box / im.naturalWidth, box / im.naturalHeight);
+      const w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+      if (o.add) ctx.globalCompositeOperation = "lighter";
+      if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = o.blur || 10; }
+      ctx.translate(cx, o.foot ? cy - h / 2 : cy);
+      if (o.rot) ctx.rotate(o.rot);
+      if (o.flip) ctx.scale(-1, 1);
+      ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      ctx.restore();
+      return true;
+    }
+    // Cuadro de un spritesheet (pies en footY)
+    function sheetDraw(key, anim, frame, cx, footY, width, o = {}) {
+      const sh = sheets[key];
+      if (!sh || !imgOk(sh.img)) return false;
+      const a = sh.anims[anim];
+      if (!a) return false;
+      const f = ((frame % a.n) + a.n) % a.n;
+      const sc = width / sh.cw, w = sh.cw * sc, h = sh.ch * sc;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = o.blur || 10; }
+      ctx.translate(cx, footY);
+      if (o.flip) ctx.scale(-1, 1);
+      ctx.drawImage(sh.img, f * sh.cw, a.row * sh.ch, sh.cw, sh.ch, -w / 2, -h, w, h);
+      ctx.restore();
+      return true;
+    }
+    function tileSpr(name, x, y, w, h, a) {
+      const im = getImg(name);
+      if (!im) return;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(im, x + 2, y + 2, w - 4, h - 4);
+      ctx.restore();
+    }
+
+    // NPC del manifest: espectadores en los costados y la fila (conga)
+    const SPECTATORS = ["npc_hat", "npc_nurse", "npc_agent", "npc_scientist", "npc_ninja_purple", "npc_robot_blue", "cat_orange", "rabbit_small", "slime_green"];
+    const CONGA_CREW = ["npc_hat", "npc_nurse", "npc_agent", "npc_scientist", "npc_ninja_purple", "npc_robot_blue"];
+
+    // Efectos con sprites fx_* del manifest
+    const fxList = [];
+    let lastComboFx = 1;
+    function spawnFx(name, x, y, size, o = {}) {
+      fxList.push({
+        name, x, y, size,
+        vx: o.vx || 0, vy: o.vy || 0, rot: o.rot || 0, vr: o.vr || 0,
+        grow: o.grow ?? 0.8, decay: o.decay || 0.045, life: 1
+      });
+    }
+
+    function drawCrowdDecor(info, tileW, tileH, progress, cfg, W) {
+      for (const { worldR, y, rowData } of info) {
+        if (worldR < 0) continue;
+        // Espectadores a los costados de la pista
+        for (const c of [0, COLS - 1]) {
+          if (hash2(worldR, c + 11) > 0.38) continue;
+          if (rowData && rowData.entities[c]) continue;
+          const name = SPECTATORS[Math.floor(hash2(worldR, c + 37) * SPECTATORS.length)];
+          const x = c * tileW + tileW * (c === 0 ? 0.3 : 0.7);
+          const jump = Math.abs(Math.sin((progress + hash2(worldR, c)) * Math.PI)) * 5;
+          spr(name, x, y + tileH * 0.82 - jump, tileH * 0.62, { foot: true, flip: c !== 0 });
         }
-
-        /**
-         * ============================================================================
-         * MOTOR DE AUDIO NATIVO (WEB AUDIO API — CERO DEPENDENCIAS EXTERNAS)
-         * ============================================================================
-         */
-        let audioCtx = null;
-        let nextStepTime = 0;
-        let step16Index = 0;
-        let schedulerTimer = null;
-
-        function ensureAudio() {
-            if (!audioCtx) {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                audioCtx = new AudioCtx();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+        // Fila de personajes bailando (conga) que cruza la pista, solo decorativa
+        if (state.phase === "FLOOR" && worldR >= 6 && worldR <= cfg.length - 5 && worldR % 9 === 0) {
+          const dir = (worldR / 9) % 2 === 1 ? 1 : -1;
+          const span = COLS + 5.8;
+          const t = (state.beatCount + progress) * 0.6 + worldR * 1.3;
+          const head = (t % span) - 1;
+          for (let i = 0; i < 6; i++) {
+            const col = dir === 1 ? head - i * 0.85 : (COLS - 1 - head) + i * 0.85;
+            const x = (col + 0.5) * tileW;
+            if (x < -tileW || x > W + tileW) continue;
+            const sway = Math.sin((progress + i * 0.18) * Math.PI * 2) * 3;
+            const hop = Math.abs(Math.sin((progress + i * 0.12) * Math.PI)) * 6;
+            spr(CONGA_CREW[(i + worldR) % CONGA_CREW.length], x + sway, y + tileH * 0.86 - hop, tileH * 0.78, { foot: true, flip: dir === -1 });
+          }
         }
+      }
+    }
 
-        function triggerKick(time, isDrop) {
-            if (!audioCtx) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(isDrop ? 165 : 145, time);
-            osc.frequency.exponentialRampToValueAtTime(36, time + 0.14);
+    // Pantalla gigante detras del DJ con visuales al ritmo del beat
+    function drawDjScreen(x, y, w, h, cfg, progress, now, boost) {
+      const bp = Math.pow(1 - progress, 2.2);
+      const c1 = cfg.accent, c2 = cfg.secondary;
+      const cx = x + w / 2, cy = y + h * 0.5;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      ctx.fillStyle = "#010003";
+      ctx.fillRect(x, y, w, h);
+      const bg = ctx.createLinearGradient(0, y, 0, y + h);
+      bg.addColorStop(0, rgba(c2, 0.24 + bp * 0.14));
+      bg.addColorStop(1, rgba(c1, 0.10));
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+      ctx.globalCompositeOperation = "lighter";
 
-            gain.gain.setValueAtTime(isDrop ? 0.95 : 0.85, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+      for (let i = 0; i < 12; i++) {
+        const a = now * 0.35 * (i % 2 ? 1 : -1) + i * (Math.PI * 2 / 12);
+        ctx.strokeStyle = rgba(i % 2 ? c1 : c2, (0.10 + bp * 0.22) * boost);
+        ctx.lineWidth = 3 + bp * 3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * w, cy + Math.sin(a) * w);
+        ctx.stroke();
+      }
+      const tt = (state.beatCount + progress) * 0.35;
+      for (let i = 0; i < 6; i++) {
+        const pr = ((i + tt) % 6) / 6;
+        const f = pr * pr * 1.2 + 0.03;
+        ctx.strokeStyle = rgba(i % 2 ? c1 : c2, Math.sin(pr * Math.PI) * 0.8);
+        ctx.lineWidth = 1.5 + pr * 4 + bp * 2;
+        ctx.strokeRect(cx - w * f / 2, cy - h * f * 1.05 / 2, w * f, h * f * 1.05);
+      }
+      const rr = h * (0.30 + 0.18 * bp);
+      const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, rr);
+      core.addColorStop(0, rgba(c1, Math.min(1, 0.6 + bp * 0.3)));
+      core.addColorStop(1, rgba(c1, 0));
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+      ctx.fill();
+      for (let q = 0; q < 2; q++) {
+        const pq = (progress + q * 0.5) % 1;
+        ctx.strokeStyle = rgba(c2, (1 - pq) * 0.6);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, h * (0.2 + pq * 0.9), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      spr("fx_portal_purple", cx, cy, h * (0.8 + 0.25 * bp), { add: true, rot: now * 0.9, alpha: 0.55 });
 
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(time);
-            osc.stop(time + 0.26);
+      const nb = Math.max(10, Math.round(w / 14)), bw = w / nb;
+      for (let i = 0; i < nb; i++) {
+        const bh = h * 0.34 * (0.25 + 0.75 * Math.abs(Math.sin(i * 0.55 + now * 3.5 + state.beatCount * 1.3))) * (0.5 + bp * 0.9) * Math.min(1.3, boost);
+        ctx.fillStyle = rgba(i % 2 ? c1 : c2, 0.55);
+        ctx.fillRect(x + i * bw + 1, y + h - bh, bw - 2, bh);
+      }
+      ctx.globalCompositeOperation = "source-over";
+      if (boost > 1 && state.beatCount % 2 === 0) {
+        ctx.fillStyle = rgba("#ffffff", bp * 0.22);
+        ctx.fillRect(x, y, w, h);
+      }
+      ctx.fillStyle = "rgba(0,0,0,0.20)";
+      for (let yy = y; yy < y + h; yy += 4) ctx.fillRect(x, yy, w, 1.6);
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = rgba(c1, 0.9);
+      ctx.lineWidth = 3;
+      ctx.shadowColor = c1;
+      ctx.shadowBlur = 12 + bp * 10;
+      ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      ctx.restore();
+    }
+
+    // Motor de Audio Nativo (Web Audio API sin dependencias externas)
+    let audioCtx = null;
+
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
         }
-
-        function triggerHiHat(time, volume = 0.15) {
-            if (!audioCtx) return;
-            const bufferSize = Math.floor(audioCtx.sampleRate * 0.05);
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-                data[i] = Math.random() * 2 - 1;
-            }
-
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buffer;
-
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'highpass';
-            filter.frequency.value = 6800;
-
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(volume, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
-
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            noise.start(time);
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
         }
+      } catch (err) {
+        console.warn("Audio no disponible:", err);
+        audioCtx = null;
+      }
+    }
 
-        function triggerSnare(time, volume = 0.28) {
-            if (!audioCtx) return;
-            const bufferSize = Math.floor(audioCtx.sampleRate * 0.12);
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-                data[i] = Math.random() * 2 - 1;
-            }
+    function playKick(time) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(145, time);
+      osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
 
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = buffer;
+      gain.gain.setValueAtTime(0.85, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.24);
 
-            const filter = audioCtx.createBiquadFilter();
-            filter.type = 'bandpass';
-            filter.frequency.value = 1800;
-            filter.Q.value = 1.2;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.25);
+    }
 
-            const gain = audioCtx.createGain();
-            gain.gain.setValueAtTime(volume, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+    function playHat(time, volume = 0.14) {
+      if (!audioCtx) return;
+      const bufferSize = audioCtx.sampleRate * 0.05;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
 
-            noise.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            noise.start(time);
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 7000;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(volume, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(time);
+    }
+
+    function playBass(time, freq, isDrop) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, time);
+
+      filter.type = "lowpass";
+      filter.Q.value = isDrop ? 8 : 4;
+      filter.frequency.setValueAtTime(isDrop ? 950 : 420, time);
+      filter.frequency.exponentialRampToValueAtTime(110, time + 0.18);
+
+      gain.gain.setValueAtTime(isDrop ? 0.32 : 0.22, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.21);
+    }
+
+    function playBeatSound(beatIdx, phase, beatDur) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      if (phase === "BUILDUP") {
+        playHat(now, 0.25);
+        playHat(now + beatDur * 0.25, 0.25);
+        playHat(now + beatDur * 0.5, 0.3);
+        playHat(now + beatDur * 0.75, 0.35);
+        return;
+      }
+
+      playKick(now);
+      playHat(now + beatDur * 0.5, 0.15);
+
+      const freqs = phase === "DROP"
+        ? [65.41, 130.81, 77.78, 98.0, 87.31, 65.41, 116.54, 98.0]
+        : [65.41, 65.41, 49.0, 58.27];
+      playBass(now + beatDur * 0.25, freqs[beatIdx % freqs.length], phase === "DROP");
+    }
+
+    let state = {
+      running: false,
+      phase: "FLOOR",
+      levelIdx: 0,
+      bpm: 128,
+      beatDuration: 60 / 128,
+      lastBeatTime: 0,
+      beatCount: 0,
+      actedThisBeat: false,
+      player: {
+        col: 3,
+        worldRow: 0,
+        anchored: false,
+        lastSwipeDir: null,
+        vibe: 85,
+        combo: 1,
+        maxCombo: 1,
+        hits: 0,
+        totalBeats: 0
+      },
+      rowsData: new Map(),
+      buildupBeatsLeft: 0,
+      dropWavesLeft: 0,
+      dropWavesTotal: 0,
+      activeWaves: [],
+      flashAlpha: 0,
+      shake: 0,
+      particles: []
+    };
+
+    function resize() {
+      const wrap = document.getElementById("canvas-wrap");
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(1, wrap.clientWidth);
+      const h = Math.max(1, wrap.clientHeight);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => setTimeout(resize, 200));
+    window.addEventListener("load", resize);
+    if (window.ResizeObserver) {
+      new ResizeObserver(resize).observe(document.getElementById("canvas-wrap"));
+    }
+    resize();
+
+    function getLevelConfig() {
+      const base = LEVELS[state.levelIdx % LEVELS.length];
+      const loop = Math.floor(state.levelIdx / LEVELS.length);
+      return {
+        ...base,
+        name: loop > 0 ? `${base.name} +${loop}` : base.name,
+        bpm: Math.min(180, base.bpm + loop * 6),
+        length: base.length + loop * 8,
+        dropWaves: base.dropWaves + loop * 2,
+        spawnRate: Math.min(0.65, base.spawnRate + loop * 0.05)
+      };
+    }
+
+    function showToast(text, color = "#00f5d4") {
+      toastEl.textContent = text;
+      toastEl.style.color = color;
+      toastEl.style.opacity = "1";
+      toastEl.style.transform = "translate(-50%, -4px)";
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => {
+        toastEl.style.opacity = "0";
+        toastEl.style.transform = "translate(-50%, 0px)";
+      }, 380);
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      if (getImg("fx_burst_cyan") || getImg("fx_explosion_a")) {
+        const hot = color === "#ff0055";
+        const pool = hot
+          ? ["fx_explosion_a", "fx_explosion_b", "fx_fireball"]
+          : ["fx_burst_cyan", "fx_spark_magenta", "fx_spark_purple", "fx_star_purple"];
+        const tw = document.getElementById("canvas-wrap").clientWidth / COLS;
+        const n = Math.max(1, Math.round(count / 5));
+        for (let i = 0; i < n; i++) {
+          spawnFx(pool[Math.floor(Math.random() * pool.length)],
+            x + (Math.random() - 0.5) * tw * 0.5, y + (Math.random() - 0.5) * tw * 0.4,
+            tw * (hot ? 1.1 : 0.8) * (0.7 + Math.random() * 0.5),
+            { vx: (Math.random() - 0.5) * 2, vy: -1 - Math.random() * 1.5, vr: (Math.random() - 0.5) * 0.2, grow: hot ? 1.2 : 0.9 });
         }
+        return;
+      }
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 2 + Math.random() * 4;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          color
+        });
+      }
+    }
 
-        function triggerAcidBass(time, freq, isDrop) {
-            if (!audioCtx) return;
-            const osc = audioCtx.createOscillator();
-            const filter = audioCtx.createBiquadFilter();
-            const gain = audioCtx.createGain();
+    function generateRow(r, cfg) {
+      if (state.rowsData.has(r)) return state.rowsData.get(r);
+      const row = {
+        tiles: new Array(COLS).fill("NORMAL"),
+        entities: new Array(COLS).fill(null)
+      };
 
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(freq, time);
+      if (r <= 2 || r >= cfg.length - 2) {
+        state.rowsData.set(r, row);
+        return row;
+      }
 
-            filter.type = 'lowpass';
-            filter.Q.value = isDrop ? 10 : 5;
-            filter.frequency.setValueAtTime(isDrop ? 1200 : 480, time);
-            filter.frequency.exponentialRampToValueAtTime(110, time + 0.14);
+      for (let c = 0; c < COLS; c++) {
+        const rand = Math.random();
+        if (rand < 0.09) row.tiles[c] = "STICKY";
+        else if (rand < 0.16) row.tiles[c] = "SLIP";
+      }
 
-            gain.gain.setValueAtTime(isDrop ? 0.34 : 0.22, time);
-            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
-
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(time);
-            osc.stop(time + 0.16);
+      let obstaclesPlaced = 0;
+      for (let c = 0; c < COLS; c++) {
+        if (obstaclesPlaced >= COLS - 2) break;
+        if (Math.random() < cfg.spawnRate) {
+          const roll = Math.random();
+          if (roll < 0.45) {
+            row.entities[c] = { type: "STATUE" };
+            obstaclesPlaced++;
+          } else if (roll < 0.80) {
+            row.entities[c] = { type: "MOSH", active: false };
+            obstaclesPlaced++;
+          } else {
+            row.entities[c] = { type: "WATER" };
+          }
         }
+      }
 
-        function triggerFX(freqStart, freqEnd, duration = 0.12, vol = 0.18) {
-            if (!audioCtx) return;
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freqStart, now);
-            osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+      state.rowsData.set(r, row);
+      return row;
+    }
 
-            gain.gain.setValueAtTime(vol, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    function startLevel(idx) {
+      state.levelIdx = idx;
+      const cfg = getLevelConfig();
+      state.bpm = cfg.bpm;
+      state.beatDuration = 60 / cfg.bpm;
+      state.phase = "FLOOR";
+      state.beatCount = 0;
+      state.actedThisBeat = false;
+      state.rowsData.clear();
+      state.activeWaves = [];
+      state.particles = [];
+      fxList.length = 0; state.moveUntil = 0; state.hurtUntil = 0; state.faceDir = 1; lastComboFx = 1;
 
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(now);
-            osc.stop(now + duration + 0.01);
-        }
+      state.player = {
+        col: 3,
+        worldRow: 0,
+        anchored: false,
+        lastSwipeDir: null,
+        vibe: 85,
+        combo: 1,
+        maxCombo: 1,
+        hits: 0,
+        totalBeats: 0
+      };
 
-        function startAudioScheduler() {
-            ensureAudio();
-            if (schedulerTimer) clearInterval(schedulerTimer);
-            nextStepTime = audioCtx.currentTime + 0.05;
-            step16Index = 0;
+      for (let r = 0; r <= cfg.length + 10; r++) {
+        generateRow(r, cfg);
+      }
 
-            schedulerTimer = setInterval(() => {
-                if (!audioCtx) return;
-                const lookahead = 0.1; // 100ms lookahead preciso
-                const sixteenthDur = (60 / currentTheme.bpm) / 4;
+      state.lastBeatTime = performance.now() / 1000;
+      state.running = true;
+      overlay.classList.add("hidden");
+      updateHUD();
+    }
 
-                while (nextStepTime < audioCtx.currentTime + lookahead) {
-                    scheduleSixteenthStep(step16Index, nextStepTime);
-                    nextStepTime += sixteenthDur;
-                    step16Index++;
-                }
-            }, 25);
-        }
+    function enterBuildup() {
+      state.phase = "BUILDUP";
+      state.buildupBeatsLeft = 4;
+      state.activeWaves = [];
+      state.player.anchored = false;
+      showToast("🔥 DJ BUILDUP — PREPÁRATE!", "#ffbe0b");
+    }
 
-        function scheduleSixteenthStep(stepIdx, time) {
-            const subStep = stepIdx % 4;
+    function startDrop() {
+      const cfg = getLevelConfig();
+      state.phase = "DROP";
+      state.dropWavesTotal = cfg.dropWaves;
+      state.dropWavesLeft = cfg.dropWaves;
+      state.flashAlpha = 0.45;
+      showToast("⚡ DROP CLÍMAX!", "#ff007f");
+      spawnDropWave();
+    }
 
-            if (gameState === 'BUILDUP') {
-                // Redoble de caja acelerado previo al Drop
-                const playRoll = (stepIdx % 2 === 0) || (climaxState.buildupBeatsLeft <= 2);
-                if (playRoll) {
-                    triggerSnare(time, 0.24 + (4 - climaxState.buildupBeatsLeft) * 0.04);
-                }
-                if (subStep === 0) {
-                    const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
-                    setTimeout(() => onBeatTick(time), delayMs);
-                }
-                return;
-            }
+    function spawnDropWave() {
+      if (state.dropWavesLeft <= 0) return;
+      state.dropWavesLeft--;
+      const types = ["BASS_ROW", "LANE_BLAST", "ARROW_CUE"];
+      const type = types[Math.floor(Math.random() * types.length)];
 
-            const isDrop = (gameState === 'CLIMAX');
+      if (type === "BASS_ROW") {
+        state.activeWaves.push({
+          type: "BASS_ROW",
+          dist: 4,
+          safeCols: [],
+          reqDir: "ANCHOR"
+        });
+      } else if (type === "LANE_BLAST") {
+        const safeStart = Math.floor(Math.random() * (COLS - 2));
+        state.activeWaves.push({
+          type: "LANE_BLAST",
+          dist: 4,
+          safeCols: [safeStart, safeStart + 1, safeStart + 2],
+          reqDir: "DODGE"
+        });
+      } else {
+        const dirs = ["LEFT", "RIGHT", "UP", "DOWN"];
+        const dir = dirs[Math.floor(Math.random() * dirs.length)];
+        state.activeWaves.push({
+          type: "ARROW_CUE",
+          dist: 4,
+          safeCols: [],
+          reqDir: dir
+        });
+      }
+    }
 
-            // Golpe de Bombo 4/4 en cada beat principal
-            if (subStep === 0) {
-                triggerKick(time, isDrop);
-                const delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
-                setTimeout(() => onBeatTick(time), delayMs);
-            }
+    function completeLevel() {
+      state.running = false;
+      state.phase = "LEVEL_CLEAR";
+      const cfg = getLevelConfig();
+      const acc = state.player.totalBeats > 0
+        ? Math.min(100, Math.round((state.player.hits / state.player.totalBeats) * 100))
+        : 100;
 
-            // Hi-hat abierto en contratiempo
-            if (subStep === 2) {
-                triggerHiHat(time, isDrop ? 0.2 : 0.14);
-            }
+      ovTitle.textContent = `¡${cfg.name} SUPERADO!`;
+      ovDesc.innerHTML = `Conquistaste el Front Row y sobreviviste al Drop del DJ.<br><br>
+        <b>Precisión rítmica:</b> ${acc}%<br>
+        <b>Combo Máximo:</b> x${state.player.maxCombo}<br>
+        <b>Vibe restante:</b> ${Math.round(state.player.vibe)}%`;
+      const nextCfg = LEVELS[(state.levelIdx + 1) % LEVELS.length];
+      ovLegend.innerHTML = `<div>🚀 <b>Siguiente Rave:</b> ${nextCfg.name} (${nextCfg.bpm} BPM)</div>`;
+      btnAction.textContent = "SIGUIENTE NIVEL ➔";
+      overlay.classList.remove("hidden");
+    }
 
-            // Línea de bajo ácido rolling
-            if (isDrop) {
-                const freq = currentTheme.dropFreqs[stepIdx % currentTheme.dropFreqs.length];
-                triggerAcidBass(time, freq, true);
-            } else if (subStep !== 0) {
-                const freq = currentTheme.bassFreqs[stepIdx % currentTheme.bassFreqs.length];
-                triggerAcidBass(time, freq, false);
-            }
-        }
+    function gameOver() {
+      state.running = false;
+      state.phase = "GAME_OVER";
+      ovTitle.textContent = "TE QUEDASTE SIN VIBE";
+      ovDesc.innerHTML = `La multitud te sacó de la pista.<br>Muévete al golpe del bombo y usa <b>Tap (Anclar)</b> frente a los obstáculos.`;
+      ovLegend.innerHTML = `<div>💡 <b>Tip:</b> En el Drop, haz <b>Tap</b> cuando la onda roja llegue a ti, o desliza hacia los carriles verdes.</div>`;
+      btnAction.textContent = "REINTENTAR RAVE";
+      overlay.classList.remove("hidden");
+    }
 
-        /**
-         * ============================================================================
-         * ESTADO DEL JUEGO Y VARIABLES DE PISTA (100% ANCHO)
-         * ============================================================================
-         */
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+    function updateHUD() {
+      const cfg = getLevelConfig();
+      hudLevel.textContent = `LVL ${state.levelIdx + 1} · ${cfg.name}`;
+      hudBpm.textContent = `${state.bpm} BPM`;
+      hudCombo.textContent = `x${state.player.combo}`;
+      vibeFill.style.width = `${Math.max(0, Math.min(100, state.player.vibe))}%`;
 
-        const COLS = 7;
-        let currentLevelNum = 1;
-        let currentTheme = getLevelConfig(1);
-        let totalRows = currentTheme.rows;
+      if (state.phase === "FLOOR") {
+        const rem = Math.max(0, cfg.length - state.player.worldRow);
+        hudDist.textContent = `${rem}m al DJ`;
+      } else if (state.phase === "BUILDUP") {
+        hudDist.textContent = `BUILDUP ${state.buildupBeatsLeft}`;
+      } else if (state.phase === "DROP") {
+        hudDist.textContent = `DROP · ${state.dropWavesLeft + state.activeWaves.length} ONDAS`;
+      }
+    }
 
-        let screenWidth = window.innerWidth;
-        let screenHeight = window.innerHeight;
-        let tileSize = screenWidth / COLS;
+    function onBeatTick() {
+      state.beatCount++;
+      state.player.totalBeats++;
+      state.actedThisBeat = false;
+      state.flashAlpha = state.phase === "DROP" ? 0.24 : 0.08;
 
-        // Estados: 'MENU' | 'PLAYING' | 'BUILDUP' | 'CLIMAX' | 'STAGE_CLEAR' | 'GAMEOVER'
-        let gameState = 'MENU';
-        let beatCount = 0;
-        let lastBeatTimestamp = 0;
-        let beatInterval = 60 / currentTheme.bpm;
-        let beatPulseVisual = 0;
-        let beatProcessedThisCycle = false;
+      try { playBeatSound(state.beatCount, state.phase, state.beatDuration); } catch (err) { /* sin audio */ }
 
-        let stageStats = {
-            totalInputs: 0,
-            onBeatInputs: 0,
-            maxCombo: 1
-        };
-
-        let climaxState = {
-            buildupBeatsLeft: 0,
-            wavesRemaining: 0,
-            wavesSpawned: 0,
-            waves: [],
-            strobeFlash: 0
-        };
-
-        const player = {
-            col: 3,
-            row: 29,
-            visualX: 3,
-            visualY: 29,
-            vibe: 100,
-            combo: 1,
-            score: 0,
-            isAnchored: false,
-            anchorAnim: 0,
-            stuckLevel: 0,
-            shakeTimer: 0
-        };
-
-        let cameraY = 0;
-        let grid = [];
-        let entities = [];
-        let particles = [];
-        let floatingTexts = [];
-
-        /**
-         * ============================================================================
-         * GENERACIÓN PROCEDURAL DE LA PISTA
-         * ============================================================================
-         */
-        function generateRaveFloor() {
-            grid = [];
-            entities = [];
-            particles = [];
-            floatingTexts = [];
-
-            const startRow = totalRows - 3;
-
-            for (let r = 0; r < totalRows; r++) {
-                const rowArr = [];
-                for (let c = 0; c < COLS; c++) {
-                    if (r <= 2) {
-                        rowArr.push('dj_booth');
-                    } else if (r === 3) {
-                        rowArr.push('front_row');
-                    } else if (r >= startRow - 1) {
-                        rowArr.push('normal');
-                    } else {
-                        const rand = Math.random();
-                        if (rand < 0.09) rowArr.push('sticky');
-                        else if (rand < 0.16) rowArr.push('slippery');
-                        else rowArr.push('normal');
-                    }
-                }
-                grid.push(rowArr);
-            }
-
-            // Poblar obstáculos e ítems desde fila 5 hasta startRow - 3
-            for (let r = 5; r <= startRow - 3; r++) {
-                // Moshpits cada 7 filas
-                if (r % 7 === 0) {
-                    const centerCol = 1 + Math.floor(Math.random() * (COLS - 2));
-                    entities.push({
-                        type: 'moshpit',
-                        row: r,
-                        col: centerCol,
-                        expanded: false
-                    });
-                }
-
-                // Ravers "Estatuas" que bloquean casillas
-                const statueCount = Math.random() < currentTheme.density ? 2 : 1;
-                for (let i = 0; i < statueCount; i++) {
-                    const c = Math.floor(Math.random() * COLS);
-                    if (!isOccupied(c, r)) {
-                        entities.push({
-                            type: 'statue',
-                            col: c,
-                            row: r
-                        });
-                    }
-                }
-
-                // Botellas de agua (+Vibe) cada 5 filas
-                if (r % 5 === 0) {
-                    const c = Math.floor(Math.random() * COLS);
-                    if (!isOccupied(c, r)) {
-                        entities.push({
-                            type: 'water',
-                            col: c,
-                            row: r
-                        });
-                    }
-                }
-            }
-        }
-
-        function isOccupied(col, row) {
-            return entities.some(e => e.row === row && e.col === col);
-        }
-
-        function loadLevel(lvlNum, preserveScore = false) {
-            currentLevelNum = lvlNum;
-            currentTheme = getLevelConfig(lvlNum);
-            totalRows = currentTheme.rows;
-            beatInterval = 60 / currentTheme.bpm;
-
-            const startRow = totalRows - 3;
-            player.col = Math.floor(COLS / 2);
-            player.row = startRow;
-            player.visualX = player.col;
-            player.visualY = player.row;
-            player.vibe = 100;
-            player.combo = 1;
-            if (!preserveScore) player.score = 0;
-            player.isAnchored = false;
-            player.stuckLevel = 0;
-
-            stageStats = { totalInputs: 0, onBeatInputs: 0, maxCombo: 1 };
-            climaxState = {
-                buildupBeatsLeft: 0,
-                wavesRemaining: currentTheme.climaxWaves,
-                wavesSpawned: 0,
-                waves: [],
-                strobeFlash: 0
-            };
-
-            document.getElementById('climax-banner').classList.add('hidden');
-            beatCount = 0;
-            beatProcessedThisCycle = false;
-
-            generateRaveFloor();
-            updateCamera(true);
-            updateHUD();
-        }
-
-        /**
-         * ============================================================================
-         * CLÍMAX / DJ DROP Y PROGRESIÓN DE NIVEL
-         * ============================================================================
-         */
-        function triggerClimaxBuildup() {
-            if (gameState !== 'PLAYING') return;
-
-            gameState = 'BUILDUP';
-            player.row = 3;
-            player.isAnchored = false;
-            player.stuckLevel = 0;
-            entities = []; // Limpia la pista para el enfrentamiento en el Front Row
-
-            climaxState.buildupBeatsLeft = 4;
-            climaxState.wavesRemaining = currentTheme.climaxWaves;
-            climaxState.wavesSpawned = 0;
-            climaxState.waves = [];
-
-            const banner = document.getElementById('climax-banner');
-            banner.classList.remove('hidden');
-            document.getElementById('climax-title').textContent = 'BUILD UP... 4';
-            document.getElementById('climax-sub').textContent = '¡PREPÁRATE PARA EL DROP DEL DJ!';
-            showFeedback('🔥 ¡LLEGASTE AL FRONT ROW!', '#ff007f');
-
-            if (navigator.vibrate) navigator.vibrate([40, 30, 40, 30, 80]);
-            updateHUD();
-        }
-
-        function spawnNextClimaxWave() {
-            if (climaxState.wavesSpawned >= currentTheme.climaxWaves) return;
-            climaxState.wavesSpawned++;
-
-            const roll = Math.random();
-            if (roll < 0.36) {
-                // Onda roja de fila completa -> Tap (Anclar) para hacer Parry
-                climaxState.waves.push({
-                    type: 'shockwave',
-                    row: 0,
-                    resolved: false
-                });
-            } else if (roll < 0.72) {
-                // Subwoofer Blast -> Carriles rojos bloqueados vs carriles verdes seguros
-                const safeCol1 = Math.floor(Math.random() * COLS);
-                const safeCol2 = (safeCol1 + 1 + Math.floor(Math.random() * 2)) % COLS;
-                const blockedCols = [];
-                for (let c = 0; c < COLS; c++) {
-                    if (c !== safeCol1 && c !== safeCol2) blockedCols.push(c);
-                }
-                climaxState.waves.push({
-                    type: 'blast',
-                    row: 0,
-                    blockedCols,
-                    resolved: false
-                });
-            } else {
-                // Beat Cue Wave -> Onda dorada con flecha direccional
-                const dirs = [
-                    { key: 'LEFT', label: '⬅️' },
-                    { key: 'RIGHT', label: '➡️' },
-                    { key: 'UP', label: '⬆️' },
-                    { key: 'DOWN', label: '⬇️' }
-                ];
-                const chosen = dirs[Math.floor(Math.random() * dirs.length)];
-                climaxState.waves.push({
-                    type: 'cue',
-                    row: 0,
-                    dir: chosen,
-                    matchedByPlayer: false,
-                    resolved: false
-                });
-            }
-        }
-
-        function updateClimaxOnBeat() {
-            if (gameState === 'BUILDUP') {
-                climaxState.buildupBeatsLeft--;
-                if (climaxState.buildupBeatsLeft > 0) {
-                    document.getElementById('climax-title').textContent = `BUILD UP... ${climaxState.buildupBeatsLeft}`;
+      if (state.phase === "FLOOR") {
+        for (let r = state.player.worldRow - 1; r <= state.player.worldRow + 10; r++) {
+          const row = state.rowsData.get(r);
+          if (!row) continue;
+          for (let c = 0; c < COLS; c++) {
+            const ent = row.entities[c];
+            if (!ent) continue;
+            if (ent.type === "MOSH") {
+              ent.active = (state.beatCount % 2 === 0);
+              if (ent.active && r === state.player.worldRow && c === state.player.col) {
+                if (state.player.anchored) {
+                  showToast("🛡️ ANCLAJE RESISTE!", "#00f5d4");
                 } else {
-                    gameState = 'CLIMAX';
-                    climaxState.strobeFlash = 1.0;
-                    document.getElementById('climax-title').textContent = '💥 DJ DROP 💥';
-                    document.getElementById('climax-sub').textContent = 'TAP ONDAS ROJAS • ESQUIVA • SIGUE FLECHAS';
-                    spawnParticles(player.col, player.row, currentTheme.accentColor, 26);
-                    if (navigator.vibrate) navigator.vibrate(120);
-                    setTimeout(() => {
-                        document.getElementById('climax-banner').classList.add('hidden');
-                    }, 1100);
-                    spawnNextClimaxWave();
+                  damagePlayer(14, "💥 EMPUJADO POR MOSH!");
+                  state.player.worldRow = Math.max(0, state.player.worldRow - 1);
                 }
-                return;
+              }
             }
-
-            if (gameState === 'CLIMAX') {
-                climaxState.strobeFlash = 0.35;
-
-                for (let i = climaxState.waves.length - 1; i >= 0; i--) {
-                    const w = climaxState.waves[i];
-                    w.row += 1;
-
-                    if (w.row === 3 && !w.resolved) {
-                        resolveClimaxWaveImpact(w);
-                    }
-
-                    if (w.row > 3) {
-                        climaxState.waves.splice(i, 1);
-                        climaxState.wavesRemaining = Math.max(0, climaxState.wavesRemaining - 1);
-                    }
-                }
-
-                const spawnRate = currentLevelNum >= 3 ? 1 : 2;
-                if (beatCount % spawnRate === 0 && climaxState.wavesSpawned < currentTheme.climaxWaves) {
-                    spawnNextClimaxWave();
-                }
-
-                if (climaxState.wavesSpawned >= currentTheme.climaxWaves && climaxState.waves.length === 0 && player.vibe > 0) {
-                    completeLevelStage();
-                }
-            }
+          }
+        }
+      } else if (state.phase === "BUILDUP") {
+        state.buildupBeatsLeft--;
+        if (state.buildupBeatsLeft <= 0) {
+          startDrop();
+        }
+      } else if (state.phase === "DROP") {
+        for (let i = state.activeWaves.length - 1; i >= 0; i--) {
+          const w = state.activeWaves[i];
+          w.dist--;
+          if (w.dist === 0) {
+            resolveDropWave(w);
+            state.activeWaves.splice(i, 1);
+          }
         }
 
-        function resolveClimaxWaveImpact(wave) {
-            wave.resolved = true;
+        if (state.dropWavesLeft > 0 && state.beatCount % 2 === 0) {
+          spawnDropWave();
+        } else if (state.dropWavesLeft === 0 && state.activeWaves.length === 0) {
+          completeLevel();
+          return;
+        }
+      }
 
-            if (wave.type === 'shockwave') {
-                if (player.isAnchored) {
-                    const pts = 300 * getMultiplier();
-                    player.score += pts;
-                    modifyVibe(8);
-                    showFeedback(`🛡️ DROP PARRY! +${pts}`, '#00f5d4');
-                    addFloatingText(player.col, player.row, '⚡ PARRY', '#00f5d4');
-                    spawnParticles(player.col, player.row, '#00f5d4', 20);
-                    triggerFX(520, 880, 0.14, 0.22);
-                } else {
-                    handlePlayerHit('¡ONDA DE BAJO! USA TAP PARA ANCLAR', -16);
-                }
-            } else if (wave.type === 'blast') {
-                if (wave.blockedCols.includes(player.col)) {
-                    handlePlayerHit('¡IMPACTO DE SUBWOOFER! ESQUIVA', -16);
-                } else {
-                    const pts = 220 * getMultiplier();
-                    player.score += pts;
-                    modifyVibe(4);
-                    showFeedback(`🔥 CARRIL SEGURO! +${pts}`, '#10b981');
-                    addFloatingText(player.col, player.row, '✨ SAFE', '#10b981');
-                }
-            } else if (wave.type === 'cue') {
-                if (wave.matchedByPlayer) {
-                    const pts = 350 * getMultiplier();
-                    player.score += pts;
-                    modifyVibe(8);
-                    showFeedback(`🎧 DROP FLOW ${wave.dir.label}! +${pts}`, '#facc15');
-                    addFloatingText(player.col, player.row, `${wave.dir.label} PERFECTO`, '#facc15');
-                    spawnParticles(player.col, player.row, '#facc15', 20);
-                    triggerFX(440, 740, 0.14, 0.2);
-                } else {
-                    handlePlayerHit(`¡FALLASTE EL DROP ${wave.dir.label}!`, -15);
-                }
+      updateHUD();
+    }
+
+    function resolveDropWave(wave) {
+      const p = state.player;
+      let success = false;
+
+      if (wave.type === "BASS_ROW") {
+        success = p.anchored === true;
+      } else if (wave.type === "LANE_BLAST") {
+        success = wave.safeCols.includes(p.col);
+      } else if (wave.type === "ARROW_CUE") {
+        success = p.lastSwipeDir === wave.reqDir;
+      }
+
+      const wrap = document.getElementById("canvas-wrap");
+      const tileW = wrap.clientWidth / COLS;
+      const px = (p.col + 0.5) * tileW;
+      const py = wrap.clientHeight * 0.72;
+
+      if (success) {
+        p.combo++;
+        p.maxCombo = Math.max(p.maxCombo, p.combo);
+        p.vibe = Math.min(100, p.vibe + 6);
+        showToast("⚡ DROP PARRY +VIBE!", "#00f5d4");
+        spawnParticles(px, py, "#00f5d4", 16);
+      } else {
+        damagePlayer(18, "🔊 ONDA DE BAJO!");
+        spawnParticles(px, py, "#ff0055", 16);
+      }
+
+      p.anchored = false;
+      p.lastSwipeDir = null;
+    }
+
+    function damagePlayer(amount, msg) {
+      state.player.vibe -= amount;
+      state.player.combo = 1;
+      state.shake = 10;
+      state.hurtUntil = performance.now() + 450;
+      { const _w = document.getElementById("canvas-wrap"); spawnParticles((state.player.col + 0.5) * (_w.clientWidth / COLS), _w.clientHeight * 0.72, "#ff0055", 10); }
+      showToast(msg, "#ff0055");
+      if (state.player.vibe <= 0) {
+        gameOver();
+      }
+    }
+
+    function handleInput(action) {
+      if (!state.running) return;
+      const now = performance.now() / 1000;
+      const phaseProgress = (now - state.lastBeatTime) / state.beatDuration;
+      const onBeat = phaseProgress <= 0.36 || phaseProgress >= 0.64;
+
+      if (!onBeat) {
+        state.player.combo = 1;
+        state.player.vibe -= 3;
+        showToast("FUERA DE RITMO", "#ffbe0b");
+        if (state.player.vibe <= 0) gameOver();
+        updateHUD();
+        return;
+      }
+
+      if (state.actedThisBeat) return;
+      state.actedThisBeat = true;
+      state.player.hits++;
+
+      const cfg = getLevelConfig();
+      const p = state.player;
+      const wrap = document.getElementById("canvas-wrap");
+      const tileW = wrap.clientWidth / COLS;
+
+      if (action === "TAP") {
+        p.anchored = true;
+        p.lastSwipeDir = "ANCHOR";
+        p.combo++;
+        p.maxCombo = Math.max(p.maxCombo, p.combo);
+        showToast("⚓ ANCLADO", "#00f5d4");
+
+        if (state.phase === "FLOOR") {
+          const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+          let cleared = false;
+          for (const [dc, dr] of dirs) {
+            const row = state.rowsData.get(p.worldRow + dr);
+            if (row && row.entities[p.col + dc]?.type === "STATUE") {
+              row.entities[p.col + dc] = null;
+              cleared = true;
             }
+          }
+          if (cleared) showToast("💃 ¡ESTATUAS BAILANDO!", "#39ff14");
+        }
+        updateHUD();
+        return;
+      }
+
+      p.anchored = false;
+      p.lastSwipeDir = action;
+      state.moveUntil = performance.now() + 280;
+      if (action === "LEFT") state.faceDir = -1;
+      if (action === "RIGHT") state.faceDir = 1;
+
+      if (state.phase === "DROP") {
+        if (action === "LEFT") p.col = Math.max(0, p.col - 1);
+        if (action === "RIGHT") p.col = Math.min(COLS - 1, p.col + 1);
+        p.combo++;
+        p.maxCombo = Math.max(p.maxCombo, p.combo);
+        updateHUD();
+        return;
+      }
+
+      if (state.phase === "FLOOR") {
+        let targetCol = p.col;
+        let targetRow = p.worldRow;
+
+        if (action === "UP") targetRow++;
+        if (action === "DOWN") targetRow = Math.max(0, targetRow - 1);
+        if (action === "LEFT") targetCol = Math.max(0, targetCol - 1);
+        if (action === "RIGHT") targetCol = Math.min(COLS - 1, targetCol + 1);
+
+        const nextRowData = generateRow(targetRow, cfg);
+        const ent = nextRowData.entities[targetCol];
+
+        if (ent && ent.type === "STATUE") {
+          showToast("🗿 BLOQUEADO (HAZ TAP)", "#ffbe0b");
+          return;
         }
 
-        function completeLevelStage() {
-            gameState = 'STAGE_CLEAR';
-            const accuracy = stageStats.totalInputs > 0
-                ? Math.round((stageStats.onBeatInputs / stageStats.totalInputs) * 100)
-                : 100;
-            const vibeBonus = Math.round(player.vibe * 15);
-            player.score += vibeBonus;
+        p.col = targetCol;
+        p.worldRow = targetRow;
+        p.combo++;
+        p.maxCombo = Math.max(p.maxCombo, p.combo);
 
-            const nextLvl = getLevelConfig(currentLevelNum + 1);
-            const overlay = document.getElementById('overlay-screen');
-            const title = document.getElementById('overlay-title');
-            const desc = document.getElementById('overlay-desc');
-            const btn = document.getElementById('start-btn');
-
-            overlay.classList.remove('hidden');
-            title.innerHTML = `¡STAGE CLEAR!<br>NIVEL ${currentLevelNum} SUPERADO`;
-            desc.innerHTML = `
-                <li>🎯 <span><strong>Precisión Rítmica:</strong> ${accuracy}% (Combo Máx: x${stageStats.maxCombo})</span></li>
-                <li>⚡ <span><strong>Bonus de Vibe (${Math.round(player.vibe)}%):</strong> +${vibeBonus.toLocaleString()} pts</span></li>
-                <li>🏆 <span><strong>Puntuación:</strong> ${player.score.toLocaleString()} pts</span></li>
-                <li>⏭️ <span><strong>Siguiente Rave:</strong> Nivel ${nextLvl.level} — ${nextLvl.name} (${nextLvl.bpm} BPM)</span></li>
-            `;
-            btn.textContent = `SIGUIENTE RAVE (${nextLvl.bpm} BPM) →`;
-            btn.dataset.action = 'NEXT_LEVEL';
-
-            triggerFX(523.25, 1046.5, 0.25, 0.25);
-            if (navigator.vibrate) navigator.vibrate([50, 40, 50, 40, 120]);
+        if (ent && ent.type === "WATER") {
+          nextRowData.entities[targetCol] = null;
+          p.vibe = Math.min(100, p.vibe + 20);
+          showToast("💧 HIDRATACIÓN +20%", "#00bbf9");
         }
 
-        /**
-         * ============================================================================
-         * TICK RÍTMICO Y ACTUALIZACIÓN DE ENTIDADES
-         * ============================================================================
-         */
-        function onBeatTick() {
-            if (gameState !== 'PLAYING' && gameState !== 'BUILDUP' && gameState !== 'CLIMAX') return;
-
-            beatCount++;
-            lastBeatTimestamp = performance.now() / 1000;
-            beatPulseVisual = 1.0;
-
-            if (!beatProcessedThisCycle) {
-                player.isAnchored = false;
-                if (gameState === 'PLAYING') {
-                    modifyVibe(-1.5);
-                }
-            }
-            beatProcessedThisCycle = false;
-
-            if (navigator.vibrate) {
-                navigator.vibrate(gameState === 'CLIMAX' ? 16 : 10);
-            }
-
-            const targetEl = document.getElementById('beat-target');
-            targetEl.style.transform = 'scale(1.24)';
-            targetEl.style.borderColor = currentTheme.pulseColor;
-            setTimeout(() => {
-                targetEl.style.transform = 'scale(1)';
-                targetEl.style.borderColor = '#ffffff';
-            }, 90);
-
-            if (gameState === 'PLAYING') {
-                updateEntitiesOnBeat();
-            } else if (gameState === 'BUILDUP' || gameState === 'CLIMAX') {
-                updateClimaxOnBeat();
-            }
-
-            updateHUD();
+        if (nextRowData.tiles[targetCol] === "SLIP" && action === "UP") {
+          const slideRow = generateRow(p.worldRow + 1, cfg);
+          if (!slideRow.entities[p.col]) {
+            p.worldRow++;
+            showToast("⚡ SLIDE!", "#00f5d4");
+          }
         }
 
-        function updateEntitiesOnBeat() {
-            for (let i = entities.length - 1; i >= 0; i--) {
-                const ent = entities[i];
-                if (ent.type === 'moshpit' && beatCount % 2 === 0) {
-                    ent.expanded = !ent.expanded;
-                    if (ent.expanded) {
-                        const dist = Math.abs(player.col - ent.col) + Math.abs(player.row - ent.row);
-                        if (dist <= 1) {
-                            if (player.isAnchored) {
-                                showFeedback('¡ANCLAJE SÓLIDO! +150', '#00f5d4');
-                                addFloatingText(player.col, player.row, '🛡️ RESISTIDO', '#00f5d4');
-                                player.score += 150 * getMultiplier();
-                                modifyVibe(5);
-                            } else {
-                                player.row = Math.min(totalRows - 1, player.row + 1);
-                                handlePlayerHit('¡EMPUJÓN DE POGO! (USA TAP)', -12);
-                            }
-                        }
-                    }
-                }
-            }
+        spawnParticles((p.col + 0.5) * tileW, wrap.clientHeight * 0.72, cfg.accent, 6);
+
+        if (p.worldRow >= cfg.length) {
+          enterBuildup();
         }
+      }
 
-        /**
-         * ============================================================================
-         * EVALUACIÓN DE TIMING Y CONTROLES (SWIPE & TAP)
-         * ============================================================================
-         */
-        function evaluateBeatTiming() {
-            const now = performance.now() / 1000;
-            const timeSinceLast = now - lastBeatTimestamp;
-            const timeToNext = beatInterval - timeSinceLast;
-            const minDiff = Math.min(timeSinceLast, Math.max(0, timeToNext));
+      updateHUD();
+    }
 
-            const perfectWindow = beatInterval * 0.22;
-            const goodWindow = beatInterval * 0.40;
+    let touchStartX = 0, touchStartY = 0;
 
-            if (minDiff <= perfectWindow) return 'PERFECT';
-            if (minDiff <= goodWindow) return 'GOOD';
-            return 'OFF';
+    canvas.addEventListener("touchstart", (e) => {
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+    }, { passive: true });
+
+    canvas.addEventListener("touchend", (e) => {
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 22) {
+        handleInput("TAP");
+      } else if (Math.abs(dx) > Math.abs(dy)) {
+        handleInput(dx > 0 ? "RIGHT" : "LEFT");
+      } else {
+        handleInput(dy > 0 ? "DOWN" : "UP");
+      }
+    }, { passive: true });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "w") handleInput("UP");
+      if (e.key === "ArrowDown" || e.key === "s") handleInput("DOWN");
+      if (e.key === "ArrowLeft" || e.key === "a") handleInput("LEFT");
+      if (e.key === "ArrowRight" || e.key === "d") handleInput("RIGHT");
+      if (e.key === " ") handleInput("TAP");
+    });
+
+    btnAction.addEventListener("click", () => {
+      ensureAudio();
+      if (state.phase === "LEVEL_CLEAR") {
+        startLevel(state.levelIdx + 1);
+      } else {
+        startLevel(state.levelIdx);
+      }
+    });
+
+    btnDropTest.addEventListener("click", () => {
+      ensureAudio();
+      if (!state.running) startLevel(state.levelIdx);
+      const cfg = getLevelConfig();
+      state.player.worldRow = cfg.length;
+      enterBuildup();
+    });
+
+    function render(nowMs) {
+      requestAnimationFrame(render);
+      try { draw(nowMs); } catch (err) { console.error("Error de render:", err); }
+    }
+
+    function draw(nowMs) {
+      const now = nowMs / 1000;
+      const wrap = document.getElementById("canvas-wrap");
+      const W = wrap.clientWidth;
+      const H = wrap.clientHeight;
+      const cfg = getLevelConfig();
+
+      if (state.running) {
+        if (now - state.lastBeatTime >= state.beatDuration) {
+          state.lastBeatTime += state.beatDuration;
+          onBeatTick();
         }
+      }
 
-        function handlePlayerAction(actionType, dCol = 0, dRow = 0) {
-            if (gameState !== 'PLAYING' && gameState !== 'BUILDUP' && gameState !== 'CLIMAX') return;
+      const progress = Math.min(1, (now - state.lastBeatTime) / state.beatDuration);
+      const barW = document.getElementById("beat-bar-wrap").clientWidth;
+      const offset = (1 - progress) * (barW * 0.45);
+      pulseL.style.left = `${barW / 2 - offset - 12}px`;
+      pulseR.style.left = `${barW / 2 + offset + 4}px`;
 
-            stageStats.totalInputs++;
-            const timing = evaluateBeatTiming();
+      ctx.save();
+      if (state.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+        state.shake *= 0.82;
+      }
 
-            if (timing === 'OFF') {
-                player.combo = 1;
-                player.isAnchored = false;
-                player.shakeTimer = 0.2;
-                modifyVibe(-5);
-                showFeedback('¡FUERA DE RITMO!', '#ef4444');
-                if (navigator.vibrate) navigator.vibrate([25, 25, 25]);
-                updateHUD();
-                return;
-            }
+      ctx.fillStyle = cfg.bg;
+      ctx.fillRect(0, 0, W, H);
 
-            if (beatProcessedThisCycle) return;
-            beatProcessedThisCycle = true;
-            stageStats.onBeatInputs++;
+      const tileW = W / COLS;
+      const visibleRows = 10;
+      const tileH = H / visibleRows;
+      const playerScreenRow = 7;
 
-            const isPerfect = timing === 'PERFECT';
-            player.combo = Math.min(20, player.combo + 1);
-            stageStats.maxCombo = Math.max(stageStats.maxCombo, player.combo);
-            modifyVibe(isPerfect ? 3.5 : 1.5);
-
-            if (gameState === 'CLIMAX' || gameState === 'BUILDUP') {
-                handleClimaxPlayerInput(actionType, dCol, dRow, isPerfect);
-            } else {
-                if (actionType === 'ANCHOR') {
-                    executeAnchorAction(isPerfect);
-                } else if (actionType === 'MOVE') {
-                    executeMoveAction(dCol, dRow, isPerfect);
-                }
-                if (player.row <= 3 && gameState === 'PLAYING') {
-                    triggerClimaxBuildup();
-                }
-            }
-
-            updateHUD();
-        }
-
-        function handleClimaxPlayerInput(actionType, dCol, dRow, isPerfect) {
-            if (actionType === 'ANCHOR') {
-                player.isAnchored = true;
-                player.anchorAnim = 1.0;
-                triggerFX(320, 480, 0.09, 0.16);
-                showFeedback(isPerfect ? '⚓ ANCLADO PARA EL DROP' : '⚓ ANCLADO', '#00f5d4');
-                return;
-            }
-
-            player.isAnchored = false;
-            player.col = Math.max(0, Math.min(COLS - 1, player.col + dCol));
-            triggerFX(isPerfect ? 392 : 330, 440, 0.07, 0.14);
-            spawnParticles(player.col, player.row, currentTheme.pulseColor, 8);
-
-            const swipeDirKey = dCol < 0 ? 'LEFT' : (dCol > 0 ? 'RIGHT' : (dRow < 0 ? 'UP' : 'DOWN'));
-            const activeCue = climaxState.waves.find(w => w.type === 'cue' && !w.resolved && w.row >= 2);
-            if (activeCue && activeCue.dir.key === swipeDirKey) {
-                activeCue.matchedByPlayer = true;
-                showFeedback(`🎧 ¡DROP ${activeCue.dir.label} LISTO!`, '#facc15');
-            } else {
-                showFeedback(isPerfect ? '✨ PERFECT' : 'GOOD', '#00f5d4');
-            }
-        }
-
-        function executeAnchorAction(isPerfect) {
-            player.isAnchored = true;
-            player.anchorAnim = 1.0;
-            triggerFX(300, 450, 0.09, 0.16);
-
-            if (player.stuckLevel > 0) {
-                player.stuckLevel = 0;
-                showFeedback('¡DESPEGADO AL RITMO!', '#c084fc');
-                addFloatingText(player.col, player.row, '¡LIBRE!', '#d8b4fe');
-                return;
-            }
-
-            let clearedStatues = 0;
-            for (let i = entities.length - 1; i >= 0; i--) {
-                const ent = entities[i];
-                if (ent.type === 'statue') {
-                    const dist = Math.abs(ent.col - player.col) + Math.abs(ent.row - player.row);
-                    if (dist === 1) {
-                        spawnParticles(ent.col, ent.row, '#ff007f', 16);
-                        entities.splice(i, 1);
-                        clearedStatues++;
-                    }
-                }
-            }
-
-            if (clearedStatues > 0) {
-                const pts = clearedStatues * 200 * getMultiplier();
-                player.score += pts;
-                modifyVibe(8);
-                showFeedback(`💃 ¡BAILE CONTAGIADO! +${pts}`, '#ff80bf');
-                addFloatingText(player.col, player.row, '💃 ¡A BAILAR!', '#ff80bf');
-                if (navigator.vibrate) navigator.vibrate(40);
-            } else {
-                player.score += (isPerfect ? 50 : 25) * getMultiplier();
-                showFeedback(isPerfect ? '⚓ ANCLAJE PERFECTO' : '⚓ ANCLADO', '#00f5d4');
-            }
-        }
-
-        function executeMoveAction(dCol, dRow, isPerfect) {
-            player.isAnchored = false;
-
-            if (player.stuckLevel > 0) {
-                player.stuckLevel--;
-                player.shakeTimer = 0.15;
-                showFeedback('¡SUELO PEGAJOSO! (1 MÁS O TAP)', '#c084fc');
-                addFloatingText(player.col, player.row, 'PEGADO...', '#c084fc');
-                return;
-            }
-
-            const targetCol = player.col + dCol;
-            const targetRow = player.row + dRow;
-
-            if (targetCol < 0 || targetCol >= COLS || targetRow >= totalRows || targetRow < 3) {
-                player.shakeTimer = 0.15;
-                showFeedback('¡BORDE DE LA PISTA!', '#94a3b8');
-                return;
-            }
-
-            const blockingStatue = entities.find(e => e.type === 'statue' && e.col === targetCol && e.row === targetRow);
-            if (blockingStatue) {
-                player.shakeTimer = 0.18;
-                showFeedback('🗿 ESTATUA BLOQUEA — USA TAP JUNTO A ELLA', '#ff007f');
-                addFloatingText(targetCol, targetRow, '🗿 TAP PARA BAILAR', '#ff80bf');
-                return;
-            }
-
-            player.col = targetCol;
-            player.row = targetRow;
-            player.score += (isPerfect ? 40 : 20) * getMultiplier();
-
-            triggerFX(isPerfect ? 392 : 330, 440, 0.07, 0.14);
-            spawnParticles(player.col, player.row, currentTheme.pulseColor, 6);
-            showFeedback(isPerfect ? '✨ PERFECT' : 'GOOD', isPerfect ? '#00f5d4' : '#a5f3fc');
-
-            checkWaterPickup();
-
-            const tileType = grid[player.row][player.col];
-            if (tileType === 'sticky') {
-                player.stuckLevel = 1;
-                addFloatingText(player.col, player.row, '🟪 PEGAJOSO', '#d8b4fe');
-            } else if (tileType === 'slippery') {
-                const slideCol = player.col + dCol;
-                const slideRow = player.row + dRow;
-                const slideBlocked = entities.some(e => e.type === 'statue' && e.col === slideCol && e.row === slideRow);
-                if (slideCol >= 0 && slideCol < COLS && slideRow >= 3 && slideRow < totalRows && !slideBlocked) {
-                    player.col = slideCol;
-                    player.row = slideRow;
-                    addFloatingText(player.col, player.row, '❄️ ¡DESLIZ!', '#38bdf8');
-                    checkWaterPickup();
-                }
-            }
-        }
-
-        function checkWaterPickup() {
-            const idx = entities.findIndex(e => e.type === 'water' && e.col === player.col && e.row === player.row);
-            if (idx === -1) return;
-
-            entities.splice(idx, 1);
-            modifyVibe(28);
-            triggerFX(523, 784, 0.15, 0.2);
-            showFeedback('💧 ¡AGUA FRESCA! +28% VIBE', '#38bdf8');
-            addFloatingText(player.col, player.row, '+28% VIBE', '#38bdf8');
-            spawnParticles(player.col, player.row, '#38bdf8', 16);
-        }
-
-        function handlePlayerHit(msg, vibeDelta) {
-            player.combo = 1;
-            player.shakeTimer = 0.35;
-            modifyVibe(vibeDelta);
-            showFeedback(msg, '#ef4444');
-            addFloatingText(player.col, player.row, `${vibeDelta}% VIBE`, '#ef4444');
-            spawnParticles(player.col, player.row, '#ef4444', 20);
-            if (navigator.vibrate) navigator.vibrate(90);
-            updateHUD();
-        }
-
-        function modifyVibe(amount) {
-            player.vibe = Math.max(0, Math.min(100, player.vibe + amount));
-            if (player.vibe <= 0 && (gameState === 'PLAYING' || gameState === 'CLIMAX')) {
-                gameState = 'GAMEOVER';
-                document.getElementById('climax-banner').classList.add('hidden');
-                const overlay = document.getElementById('overlay-screen');
-                const title = document.getElementById('overlay-title');
-                const desc = document.getElementById('overlay-desc');
-                const btn = document.getElementById('start-btn');
-
-                overlay.classList.remove('hidden');
-                title.innerHTML = 'TE QUEDASTE<br>SIN VIBE';
-                desc.innerHTML = `
-                    <li>⚡ <span>Mantén el ritmo del bombo y recoge <strong>Agua</strong> en la pista.</span></li>
-                    <li>⚓ <span>En el <strong>Drop del DJ</strong>, usa <strong>Tap</strong> en ondas rojas y desliza hacia carriles seguros.</span></li>
-                    <li>🏆 <span><strong>Puntuación:</strong> ${player.score.toLocaleString()} pts (Nivel ${currentLevelNum})</span></li>
-                `;
-                btn.textContent = 'REINTENTAR NIVEL';
-                btn.dataset.action = 'RETRY_LEVEL';
-            }
-        }
-
-        function getMultiplier() {
-            return 1 + Math.floor(player.combo / 4);
-        }
-
-        /**
-         * ============================================================================
-         * CONTROLES TÁCTILES (SWIPE & TAP) Y TECLADO
-         * ============================================================================
-         */
-        let touchStartX = 0;
-        let touchStartY = 0;
-        const SWIPE_THRESHOLD = 24;
-
-        canvas.addEventListener('touchstart', (e) => {
-            if (e.touches.length > 0) {
-                touchStartX = e.touches[0].clientX;
-                touchStartY = e.touches[0].clientY;
-            }
-        }, { passive: false });
-
-        canvas.addEventListener('touchend', (e) => {
-            if (e.changedTouches.length === 0) return;
-            const dx = e.changedTouches[0].clientX - touchStartX;
-            const dy = e.changedTouches[0].clientY - touchStartY;
-            const absX = Math.abs(dx);
-            const absY = Math.abs(dy);
-
-            if (Math.max(absX, absY) < SWIPE_THRESHOLD) {
-                handlePlayerAction('ANCHOR');
-            } else if (absX > absY) {
-                handlePlayerAction('MOVE', dx > 0 ? 1 : -1, 0);
-            } else {
-                handlePlayerAction('MOVE', 0, dy > 0 ? 1 : -1);
-            }
-        }, { passive: false });
-
-        let mouseDownX = 0, mouseDownY = 0, isMouseDown = false;
-        canvas.addEventListener('mousedown', (e) => {
-            isMouseDown = true;
-            mouseDownX = e.clientX;
-            mouseDownY = e.clientY;
+      const rowsInfo = [];
+      for (let sr = 0; sr < visibleRows; sr++) {
+        const worldR = state.player.worldRow + (playerScreenRow - sr);
+        rowsInfo.push({
+          sr, worldR, y: sr * tileH,
+          rowData: state.phase === "FLOOR" ? generateRow(Math.max(0, worldR), cfg) : null
         });
+      }
 
-        canvas.addEventListener('mouseup', (e) => {
-            if (!isMouseDown) return;
-            isMouseDown = false;
-            const dx = e.clientX - mouseDownX;
-            const dy = e.clientY - mouseDownY;
-            if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) {
-                handlePlayerAction('ANCHOR');
-            } else if (Math.abs(dx) > Math.abs(dy)) {
-                handlePlayerAction('MOVE', dx > 0 ? 1 : -1, 0);
-            } else {
-                handlePlayerAction('MOVE', 0, dy > 0 ? 1 : -1);
+      // Pasada 1: piso
+      for (const { sr, worldR, y, rowData } of rowsInfo) {
+        for (let c = 0; c < COLS; c++) {
+          const x = c * tileW;
+          const isEven = (worldR + c) % 2 === 0;
+          ctx.fillStyle = isEven ? cfg.tileA : cfg.tileB;
+          ctx.fillRect(x, y, tileW, tileH);
+          ctx.strokeStyle = "rgba(255,255,255,0.05)";
+          ctx.strokeRect(x, y, tileW, tileH);
+
+          if (rowData && worldR >= 0) {
+            const tType = rowData.tiles[c];
+            if (tType === "STICKY") {
+              ctx.fillStyle = "rgba(188, 19, 254, 0.25)";
+              ctx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
+              tileSpr("tile_purple", x, y, tileW, tileH, 0.6);
+            } else if (tType === "SLIP") {
+              ctx.fillStyle = "rgba(0, 245, 212, 0.2)";
+              ctx.fillRect(x + 2, y + 2, tileW - 4, tileH - 4);
+              tileSpr("tile_ice", x, y, tileW, tileH, 0.65);
             }
-        });
+          }
 
-        window.addEventListener('keydown', (e) => {
-            if (e.repeat) return;
-            switch (e.key) {
-                case 'ArrowUp': case 'w': case 'W':
-                    handlePlayerAction('MOVE', 0, -1); break;
-                case 'ArrowDown': case 's': case 'S':
-                    handlePlayerAction('MOVE', 0, 1); break;
-                case 'ArrowLeft': case 'a': case 'A':
-                    handlePlayerAction('MOVE', -1, 0); break;
-                case 'ArrowRight': case 'd': case 'D':
-                    handlePlayerAction('MOVE', 1, 0); break;
-                case ' ':
-                    e.preventDefault();
-                    handlePlayerAction('ANCHOR'); break;
+          if ((state.phase === "FLOOR" && worldR === cfg.length) || (state.phase !== "FLOOR" && sr <= 1)) {
+            ctx.fillStyle = "rgba(255, 0, 127, 0.28)";
+            ctx.fillRect(x, y, tileW, tileH);
+          }
+        }
+      }
+
+      // Pasada 2: NPC espectadores y fila de personajes
+      drawCrowdDecor(rowsInfo, tileW, tileH, progress, cfg, W);
+
+      // Pasada 3: obstaculos e items
+      for (const { worldR, y, rowData } of rowsInfo) {
+        if (!rowData || worldR < 0) continue;
+        for (let c = 0; c < COLS; c++) {
+          const ent = rowData.entities[c];
+          if (!ent) continue;
+          const x = c * tileW, mx = x + tileW / 2, my = y + tileH / 2;
+          ctx.font = `${Math.floor(tileW * 0.52)}px sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          if (ent.type === "STATUE") {
+            if (!spr("rock_big", mx, my, tileW * 0.85, { glow: cfg.accent, blur: 6 })) ctx.fillText("🗿", mx, my);
+          } else if (ent.type === "WATER") {
+            const bob = Math.sin(now * 3 + c) * 3;
+            if (!spr("potion_blue", mx, my + bob, tileW * 0.55, { glow: "#00bbf9", blur: 12 })) ctx.fillText("💧", mx, my);
+          } else if (ent.type === "MOSH") {
+            ctx.fillStyle = ent.active ? "rgba(255, 0, 85, 0.55)" : "rgba(255, 0, 85, 0.18)";
+            ctx.fillRect(x + 3, y + 3, tileW - 6, tileH - 6);
+            const sp = ent.active
+              ? spr("saw_red", mx, my, tileW * 0.62, { rot: now * 8 })
+              : spr("gear_orange", mx, my, tileW * 0.62, { rot: now * 1.5 });
+            if (!sp) ctx.fillText(ent.active ? "🔥" : "⚡", mx, my);
+          }
+        }
+      }
+
+      // Pantalla gigante detras del DJ + cabina
+      if (state.phase !== "FLOOR" || (cfg.length - state.player.worldRow) <= 7) {
+        const floorPhase = state.phase === "FLOOR";
+        const djScreenRow = floorPhase
+          ? playerScreenRow - (cfg.length - state.player.worldRow)
+          : 2;
+        if (djScreenRow >= 0 && djScreenRow < visibleRows) {
+          const djY = djScreenRow * tileH;
+          const scrRows = floorPhase ? 3 : 2;
+          drawDjScreen(0, djY - scrRows * tileH, W, scrRows * tileH, cfg, progress, now, state.phase === "DROP" ? 1.6 : 1);
+
+          ctx.fillStyle = "rgba(15, 10, 30, 0.92)";
+          ctx.fillRect(0, djY, W, tileH);
+          ctx.strokeStyle = cfg.accent;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(2, djY + 2, W - 4, tileH - 4);
+
+          const hopDj = Math.sin(progress * Math.PI) * 4;
+          const drewDj = sheetDraw("enemies", "boss", Math.floor(now * 6), W / 2, djY + tileH * 0.78 - hopDj, Math.min(W * 0.3, tileH * 1.9), { glow: cfg.secondary, blur: 14 });
+          spr("monitor_purple", W * 0.2, djY + tileH * 0.55, tileH * 0.8, { glow: cfg.accent, blur: 10 });
+          spr("monitor_purple", W * 0.8, djY + tileH * 0.55, tileH * 0.8, { glow: cfg.accent, blur: 10, flip: true });
+          spr("desk_console", W / 2, djY + tileH * 0.7, Math.min(W * 0.36, tileH * 2.2), { glow: cfg.accent, blur: 8 });
+          if (!drewDj) {
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 15px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("🎧 DJ BOOTH — FRONT ROW 🎧", W / 2, djY + tileH / 2);
+          }
+        }
+      }
+
+      if (state.phase === "DROP") {
+        for (const w of state.activeWaves) {
+          const waveRow = playerScreenRow - w.dist;
+          if (waveRow < 0 || waveRow > playerScreenRow) continue;
+          const wy = waveRow * tileH;
+
+          for (let c = 0; c < COLS; c++) {
+            const wx = c * tileW;
+            if (w.type === "BASS_ROW") {
+              ctx.fillStyle = "rgba(255, 0, 85, 0.65)";
+              ctx.fillRect(wx + 2, wy + 4, tileW - 4, tileH - 8);
+              ctx.fillStyle = "#fff";
+              ctx.font = "bold 12px sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText("TAP", wx + tileW / 2, wy + tileH / 2 + 4);
+            } else if (w.type === "LANE_BLAST") {
+              const isSafe = w.safeCols.includes(c);
+              ctx.fillStyle = isSafe ? "rgba(57, 255, 20, 0.45)" : "rgba(255, 0, 85, 0.65)";
+              ctx.fillRect(wx + 2, wy + 4, tileW - 4, tileH - 8);
+            } else if (w.type === "ARROW_CUE") {
+              ctx.fillStyle = "rgba(255, 190, 11, 0.55)";
+              ctx.fillRect(wx + 2, wy + 4, tileW - 4, tileH - 8);
+              const arrowMap = { LEFT: "⬅️", RIGHT: "➡️", UP: "⬆️", DOWN: "⬇️" };
+              ctx.font = `${Math.floor(tileW * 0.48)}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.fillText(arrowMap[w.reqDir], wx + tileW / 2, wy + tileH / 2 + 6);
             }
-        });
-
-        /**
-         * ============================================================================
-         * RENDERIZADO VISUAL (CANVAS 100% ANCHO)
-         * ============================================================================
-         */
-        function resizeCanvas() {
-            screenWidth = window.innerWidth;
-            screenHeight = window.innerHeight;
-            canvas.width = screenWidth;
-            canvas.height = screenHeight;
-            tileSize = screenWidth / COLS;
+          }
         }
+      }
 
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+      const px = state.player.col * tileW + tileW / 2;
+      const py = playerScreenRow * tileH + tileH / 2;
+      const bounce = Math.sin(progress * Math.PI) * 5;
 
-        function updateCamera(instant = false) {
-            const focusRow = (gameState === 'BUILDUP' || gameState === 'CLIMAX') ? 4.2 : player.visualY;
-            const targetCamY = (focusRow * tileSize) - (screenHeight * 0.64);
-            const minCamY = -tileSize * 0.5;
-            const maxCamY = (totalRows * tileSize) - screenHeight + tileSize;
-            const clampedTarget = Math.max(minCamY, Math.min(maxCamY, targetCamY));
+      const bpP = Math.pow(1 - progress, 2.2);
+      if (state.player.combo > lastComboFx && state.player.combo % 4 === 0 && state.running) {
+        spawnFx("fx_star_purple", px, py - tileH * 0.2, tileW * 1.4, { grow: 1.4, vr: 0.1 });
+        spawnFx("fx_burst_cyan", px, py, tileW * 1.6, { grow: 1.2 });
+        state.shake = Math.max(state.shake, 4);
+      }
+      lastComboFx = state.player.combo;
 
-            if (instant) cameraY = clampedTarget;
-            else cameraY += (clampedTarget - cameraY) * 0.16;
+      if (state.player.combo >= 4) {
+        spr("fx_orb_blue", px, py, tileW * (1.3 + 0.25 * bpP), { add: true, alpha: 0.55 });
+      }
+      if (state.player.combo >= 8) {
+        for (let k = 0; k < 3; k++) {
+          const ang = now * 2 + k * 2.094;
+          spr("fx_star_purple", px + Math.cos(ang) * tileW * 0.6, py - tileH * 0.1 + Math.sin(ang) * tileH * 0.35, tileW * 0.3, { add: true });
         }
+      }
 
-        function spawnParticles(col, row, color, count) {
-            const cx = (col + 0.5) * tileSize;
-            const cy = (row + 0.5) * tileSize;
-            for (let i = 0; i < count; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const speed = 40 + Math.random() * 140;
-                particles.push({
-                    x: cx,
-                    y: cy,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    life: 1.0,
-                    color,
-                    size: 3 + Math.random() * 4
-                });
-            }
+      if (state.player.anchored) {
+        if (!spr("fx_ring_orb", px, py + tileH * 0.1, tileW * (1.0 + 0.2 * bpP), { add: true, rot: now })) {
+          ctx.strokeStyle = "#00f5d4";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(px, py, tileW * 0.42, 0, Math.PI * 2);
+          ctx.stroke();
         }
+      }
 
-        function addFloatingText(col, row, text, color) {
-            floatingTexts.push({
-                x: (col + 0.5) * tileSize,
-                y: (row + 0.2) * tileSize,
-                text,
-                color,
-                life: 1.0
-            });
+      const nowP = performance.now();
+      const pSheet = sheets["player" + skin];
+      let drewPlayer = false;
+      if (pSheet && imgOk(pSheet.img)) {
+        let anim = "idle", frame;
+        if (nowP < (state.hurtUntil || 0)) {
+          anim = "hurt";
+          frame = Math.floor((1 - (state.hurtUntil - nowP) / 450) * pSheet.anims.hurt.n);
+        } else if (nowP < (state.moveUntil || 0)) {
+          anim = "walk";
+          frame = Math.floor(now * 10);
+        } else {
+          frame = Math.floor((((state.beatCount % 4) + progress) / 4) * pSheet.anims.idle.n);
         }
+        const footY = py + tileH * 0.38;
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.beginPath();
+        ctx.ellipse(px, footY, tileW * 0.28, tileH * 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drewPlayer = sheetDraw("player" + skin, anim, frame, px, footY - bounce, tileW * 1.35, { flip: (state.faceDir || 1) === -1, glow: cfg.accent, blur: state.player.combo >= 4 ? 12 : 0 });
+      }
+      if (!drewPlayer) {
+        ctx.fillStyle = cfg.accent;
+        ctx.beginPath();
+        ctx.arc(px, py - bounce, tileW * 0.3, 0, Math.PI * 2);
+        ctx.fill();
 
-        function showFeedback(text, color) {
-            const el = document.getElementById('feedback-text');
-            el.textContent = text;
-            el.style.color = color;
-            el.style.transform = 'scale(1.12)';
-            setTimeout(() => {
-                el.style.transform = 'scale(1)';
-            }, 90);
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("😎", px, py - bounce);
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.04;
+        if (pt.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
         }
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+        ctx.globalAlpha = 1;
+      }
 
-        function updateHUD() {
-            document.getElementById('hud-level-badge').textContent = `LVL ${currentLevelNum}`;
-            document.getElementById('hud-stage-name').textContent = currentTheme.name.toUpperCase();
-            document.getElementById('hud-bpm-label').textContent = `${currentTheme.bpm} BPM`;
+      for (let i = fxList.length - 1; i >= 0; i--) {
+        const f = fxList[i];
+        f.x += f.vx; f.y += f.vy; f.rot += f.vr; f.life -= f.decay;
+        if (f.life <= 0) { fxList.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, f.life * 1.4);
+        spr(f.name, f.x, f.y, f.size * (1 + (1 - f.life) * f.grow), { add: true, rot: f.rot });
+        ctx.restore();
+      }
 
-            const vibePct = Math.round(player.vibe);
-            document.getElementById('vibe-fill').style.width = `${vibePct}%`;
-            document.getElementById('vibe-percent').textContent = `${vibePct}%`;
-            document.getElementById('combo-display').textContent = `x${getMultiplier()}`;
+      if (state.flashAlpha > 0) {
+        ctx.fillStyle = `rgba(255, 255, 255, ${state.flashAlpha})`;
+        ctx.fillRect(0, 0, W, H);
+        state.flashAlpha *= 0.85;
+      }
 
-            if (gameState === 'BUILDUP' || gameState === 'CLIMAX') {
-                document.getElementById('right-stat-label').textContent = 'ONDAS DROP';
-                document.getElementById('distance-display').textContent = `${climaxState.wavesRemaining}`;
-            } else {
-                document.getElementById('right-stat-label').textContent = 'AL DJ';
-                const rowsRemaining = Math.max(0, player.row - 3);
-                document.getElementById('distance-display').textContent = `${rowsRemaining}m`;
-            }
-        }
+      ctx.restore();
+    }
 
-        function drawDJBooth() {
-            const boothHeight = 3 * tileSize;
-            const grad = ctx.createLinearGradient(0, 0, 0, boothHeight);
-            grad.addColorStop(0, '#090814');
-            grad.addColorStop(1, '#1e1b4b');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, screenWidth, boothHeight);
-
-            // Haces de luz del escenario
-            ctx.save();
-            ctx.globalAlpha = 0.14 + beatPulseVisual * 0.16;
-            for (let i = 0; i < 3; i++) {
-                const bx = screenWidth * (0.2 + i * 0.3);
-                const sway = Math.sin(performance.now() * 0.002 + i) * 70;
-                ctx.fillStyle = i % 2 === 0 ? currentTheme.pulseColor : currentTheme.accentColor;
-                ctx.beginPath();
-                ctx.moveTo(bx, boothHeight * 0.7);
-                ctx.lineTo(bx - 90 + sway, boothHeight + tileSize * 5);
-                ctx.lineTo(bx + 90 + sway, boothHeight + tileSize * 5);
-                ctx.closePath();
-                ctx.fill();
-            }
-            ctx.restore();
-
-            // Mesa del DJ
-            const deckW = screenWidth * 0.64;
-            const deckH = tileSize * 0.9;
-            const deckX = (screenWidth - deckW) / 2;
-            const deckY = boothHeight - deckH - 8;
-
-            ctx.fillStyle = '#0f172a';
-            ctx.strokeStyle = currentTheme.pulseColor;
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.roundRect(deckX, deckY, deckW, deckH, 10);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = `800 ${Math.max(12, tileSize * 0.26)}px system-ui, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.fillText('🎧 DJ BOOTH • FRONT ROW 🎧', screenWidth / 2, deckY + deckH * 0.62);
-        }
-
-        function drawMoshpit(ent) {
-            const cx = (ent.col + 0.5) * tileSize;
-            const cy = (ent.row + 0.5) * tileSize;
-            const radius = ent.expanded ? tileSize * 1.45 : tileSize * 0.52;
-
-            ctx.fillStyle = ent.expanded ? 'rgba(255, 0, 85, 0.28)' : 'rgba(255, 0, 85, 0.12)';
-            ctx.strokeStyle = '#ff0055';
-            ctx.lineWidth = ent.expanded ? 3 : 1.5;
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#fda4af';
-            ctx.font = `800 ${Math.max(10, tileSize * 0.2)}px system-ui, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.fillText(ent.expanded ? '¡POGO!' : 'MOSH', cx, cy + 4);
-        }
-
-        function drawStatue(ent) {
-            const cx = (ent.col + 0.5) * tileSize;
-            const cy = (ent.row + 0.5) * tileSize;
-            const r = tileSize * 0.34;
-
-            ctx.fillStyle = '#1e293b';
-            ctx.strokeStyle = '#64748b';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            // Pantalla brillante del móvil mirando hacia abajo
-            ctx.fillStyle = '#38bdf8';
-            ctx.fillRect(cx - r * 0.28, cy - r * 0.2, r * 0.56, r * 0.45);
-        }
-
-        function drawWater(ent) {
-            const cx = (ent.col + 0.5) * tileSize;
-            const cy = (ent.row + 0.5) * tileSize - Math.sin(performance.now() * 0.006) * 4;
-            ctx.font = `${Math.floor(tileSize * 0.5)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('💧', cx, cy);
-        }
-
-        function drawClimaxWaves() {
-            // Línea objetivo del Front Row (fila 3)
-            ctx.strokeStyle = currentTheme.pulseColor;
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(2, 3 * tileSize, screenWidth - 4, tileSize);
-
-            climaxState.waves.forEach(w => {
-                const y = w.row * tileSize;
-
-                if (w.type === 'shockwave') {
-                    ctx.fillStyle = 'rgba(239, 68, 68, 0.42)';
-                    ctx.fillRect(0, y, screenWidth, tileSize);
-                    ctx.strokeStyle = '#ef4444';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(2, y + 2, screenWidth - 4, tileSize - 4);
-
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = `900 ${Math.max(12, tileSize * 0.26)}px system-ui, sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.fillText('⚓ ONDA ROJA — ¡TAP PARA ANCLAR!', screenWidth / 2, y + tileSize * 0.6);
-                } else if (w.type === 'blast') {
-                    for (let c = 0; c < COLS; c++) {
-                        const x = c * tileSize;
-                        if (w.blockedCols.includes(c)) {
-                            ctx.fillStyle = 'rgba(244, 63, 94, 0.58)';
-                            ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
-                            ctx.strokeStyle = '#fda4af';
-                            ctx.lineWidth = 2;
-                            ctx.strokeRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
-                        } else {
-                            ctx.fillStyle = 'rgba(16, 185, 129, 0.30)';
-                            ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
-                        }
-                    }
-                } else if (w.type === 'cue') {
-                    ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
-                    ctx.fillRect(0, y, screenWidth, tileSize);
-                    ctx.strokeStyle = '#facc15';
-                    ctx.lineWidth = 3;
-                    ctx.strokeRect(2, y + 2, screenWidth - 4, tileSize - 4);
-
-                    ctx.fillStyle = '#fef08a';
-                    ctx.font = `900 ${Math.max(14, tileSize * 0.38)}px system-ui, sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.fillText(`DESLIZA ${w.dir.label}`, screenWidth / 2, y + tileSize * 0.64);
-                }
-            });
-        }
-
-        function drawPlayer() {
-            const cx = (player.visualX + 0.5) * tileSize;
-            const cy = (player.visualY + 0.5) * tileSize - beatPulseVisual * 5;
-            const r = tileSize * 0.35;
-
-            if (player.isAnchored || player.anchorAnim > 0) {
-                const ringR = r + 6 + (1 - player.anchorAnim) * 10;
-                ctx.strokeStyle = '#00f5d4';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-                ctx.stroke();
-            }
-
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-            ctx.beginPath();
-            ctx.ellipse(cx, (player.visualY + 0.82) * tileSize, r * 0.85, r * 0.35, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 2, cx, cy, r);
-            grad.addColorStop(0, '#ffffff');
-            grad.addColorStop(0.5, currentTheme.pulseColor);
-            grad.addColorStop(1, currentTheme.accentColor);
-
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-        }
-
-        function drawScene(dt) {
-            ctx.fillStyle = currentTheme.bg;
-            ctx.fillRect(0, 0, screenWidth, screenHeight);
-
-            if (climaxState.strobeFlash > 0) {
-                climaxState.strobeFlash = Math.max(0, climaxState.strobeFlash - dt * 2.5);
-                ctx.fillStyle = currentTheme.accentColor;
-                ctx.globalAlpha = climaxState.strobeFlash * 0.2;
-                ctx.fillRect(0, 0, screenWidth, screenHeight);
-                ctx.globalAlpha = 1.0;
-            }
-
-            ctx.save();
-            const shakeX = player.shakeTimer > 0 ? (Math.random() - 0.5) * 12 : 0;
-            ctx.translate(shakeX, -cameraY);
-
-            const startRow = Math.max(0, Math.floor(cameraY / tileSize) - 1);
-            const endRow = Math.min(totalRows - 1, Math.ceil((cameraY + screenHeight) / tileSize) + 1);
-
-            for (let r = startRow; r <= endRow; r++) {
-                for (let c = 0; c < COLS; c++) {
-                    const x = c * tileSize;
-                    const y = r * tileSize;
-                    const tileType = grid[r] ? grid[r][c] : 'normal';
-                    const isEven = (r + c) % 2 === 0;
-
-                    if (tileType === 'dj_booth') {
-                        ctx.fillStyle = isEven ? '#1e1b4b' : '#312e81';
-                    } else if (tileType === 'front_row') {
-                        ctx.fillStyle = isEven ? '#27173a' : '#331d4d';
-                    } else if (tileType === 'sticky') {
-                        ctx.fillStyle = currentTheme.stickyColor;
-                    } else if (tileType === 'slippery') {
-                        ctx.fillStyle = currentTheme.slipperyColor;
-                    } else {
-                        ctx.fillStyle = isEven ? currentTheme.tileEven : currentTheme.tileOdd;
-                    }
-
-                    ctx.fillRect(x, y, tileSize + 0.5, tileSize + 0.5);
-
-                    if ((tileType === 'normal' || tileType === 'front_row') && ((r + c + beatCount) % 2 === 0) && beatPulseVisual > 0) {
-                        ctx.fillStyle = gameState === 'CLIMAX' ? currentTheme.accentColor : currentTheme.pulseColor;
-                        ctx.globalAlpha = beatPulseVisual * (gameState === 'CLIMAX' ? 0.26 : 0.14);
-                        ctx.fillRect(x, y, tileSize, tileSize);
-                        ctx.globalAlpha = 1.0;
-                    }
-
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(x, y, tileSize, tileSize);
-
-                    if (tileType === 'sticky') {
-                        ctx.fillStyle = 'rgba(216, 180, 254, 0.35)';
-                        ctx.beginPath();
-                        ctx.arc(x + tileSize * 0.5, y + tileSize * 0.5, tileSize * 0.14, 0, Math.PI * 2);
-                        ctx.fill();
-                    } else if (tileType === 'slippery') {
-                        ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        ctx.moveTo(x + tileSize * 0.3, y + tileSize * 0.65);
-                        ctx.lineTo(x + tileSize * 0.7, y + tileSize * 0.35);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            drawDJBooth();
-
-            if (gameState === 'CLIMAX' || gameState === 'BUILDUP') {
-                drawClimaxWaves();
-            } else {
-                entities.forEach(ent => {
-                    if (ent.row < startRow - 2 || ent.row > endRow + 2) return;
-                    if (ent.type === 'moshpit') drawMoshpit(ent);
-                    else if (ent.type === 'statue') drawStatue(ent);
-                    else if (ent.type === 'water') drawWater(ent);
-                });
-            }
-
-            drawPlayer();
-
-            // Partículas
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx * dt;
-                p.y += p.vy * dt;
-                p.life -= dt * 2.2;
-                if (p.life <= 0) {
-                    particles.splice(i, 1);
-                    continue;
-                }
-                ctx.globalAlpha = p.life;
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.globalAlpha = 1.0;
-
-            // Textos flotantes
-            ctx.font = `800 ${Math.max(12, tileSize * 0.24)}px system-ui, sans-serif`;
-            ctx.textAlign = 'center';
-            for (let i = floatingTexts.length - 1; i >= 0; i--) {
-                const ft = floatingTexts[i];
-                ft.y -= 36 * dt;
-                ft.life -= dt * 1.3;
-                if (ft.life <= 0) {
-                    floatingTexts.splice(i, 1);
-                    continue;
-                }
-                ctx.globalAlpha = ft.life;
-                ctx.fillStyle = ft.color;
-                ctx.fillText(ft.text, ft.x, ft.y);
-            }
-            ctx.globalAlpha = 1.0;
-
-            ctx.restore();
-        }
-
-        let lastFrameTime = performance.now();
-        function renderLoop(now) {
-            const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
-            lastFrameTime = now;
-
-            player.visualX += (player.col - player.visualX) * 0.28;
-            player.visualY += (player.row - player.visualY) * 0.28;
-
-            if (beatPulseVisual > 0) beatPulseVisual = Math.max(0, beatPulseVisual - dt * 3.5);
-            if (player.anchorAnim > 0) player.anchorAnim = Math.max(0, player.anchorAnim - dt * 3.0);
-            if (player.shakeTimer > 0) player.shakeTimer = Math.max(0, player.shakeTimer - dt);
-
-            // Actualizar indicadores laterales del metrónomo
-            const nowSec = now / 1000;
-            const progress = Math.min(1, Math.max(0, (nowSec - lastBeatTimestamp) / beatInterval));
-            const trackW = document.querySelector('.beat-track').clientWidth;
-            const maxOffset = (trackW / 2) - 18;
-            const offset = (1 - progress) * maxOffset;
-            document.getElementById('pulse-left').style.left = `${(trackW / 2) - offset - 4}px`;
-            document.getElementById('pulse-right').style.left = `${(trackW / 2) + offset - 4}px`;
-
-            updateCamera(false);
-            drawScene(dt);
-            requestAnimationFrame(renderLoop);
-        }
-
-        /**
-         * ============================================================================
-         * EVENTOS DE INTERFAZ Y ARRANQUE
-         * ============================================================================
-         */
-        document.getElementById('start-btn').addEventListener('click', (e) => {
-            startAudioScheduler();
-            const action = e.target.dataset.action || 'START';
-            document.getElementById('overlay-screen').classList.add('hidden');
-
-            if (action === 'NEXT_LEVEL') {
-                loadLevel(currentLevelNum + 1, true);
-            } else if (action === 'RETRY_LEVEL') {
-                loadLevel(currentLevelNum, false);
-            } else {
-                loadLevel(1, false);
-            }
-
-            gameState = 'PLAYING';
-            lastBeatTimestamp = performance.now() / 1000;
-        });
-
-        document.getElementById('btn-drop-test').addEventListener('click', (e) => {
-            e.stopPropagation();
-            startAudioScheduler();
-            document.getElementById('overlay-screen').classList.add('hidden');
-            if (gameState === 'MENU' || gameState === 'GAMEOVER' || gameState === 'STAGE_CLEAR') {
-                loadLevel(currentLevelNum, false);
-            }
-            gameState = 'PLAYING';
-            triggerClimaxBuildup();
-        });
-
-        loadLevel(1, false);
-        requestAnimationFrame(renderLoop);
-    </script>
+    requestAnimationFrame(render);
+  </script>
 </body>
 </html>
